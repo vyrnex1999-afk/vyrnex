@@ -1,0 +1,3159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vyrnex — Optimization Intelligence Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#09090b;--sf:#111115;--sf2:#14141a;--bd:#1e1e27;
+  --ac:#6c5ff5;--ac2:#9d8fff;
+  --tx:#ddddf0;--mu:#4e4e66;--mu2:#7a7a96;
+  --red:#e05c5c;--yel:#d4a838;--grn:#3ab882;--blu:#5090d6;
+  --red-bg:rgba(224,92,92,.07);--yel-bg:rgba(212,168,56,.06);
+  --grn-bg:rgba(58,184,130,.07);--blu-bg:rgba(80,144,214,.07);
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--tx);font-family:'Syne',sans-serif;overflow-x:hidden;}
+
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 80% 50% at 15% 10%,rgba(108,95,245,.04) 0%,transparent 65%),
+             radial-gradient(ellipse 60% 40% at 85% 85%,rgba(80,144,214,.03) 0%,transparent 60%);}
+
+/* ── NAV ── */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:.85rem 2.5rem;border-bottom:1px solid var(--bd);background:rgba(9,9,11,.97);backdrop-filter:blur(8px);position:sticky;top:0;z-index:100;}
+.logo{font-size:1rem;font-weight:800;letter-spacing:-.02em;cursor:pointer;}.logo em{font-style:normal;color:var(--ac2);}
+.npill{font-family:'IBM Plex Mono',monospace;font-size:9px;border:1px solid rgba(108,95,245,.25);background:rgba(108,95,245,.06);color:var(--ac2);padding:3px 9px;border-radius:3px;letter-spacing:.06em;text-transform:uppercase;}
+.nl{display:flex;gap:1.8rem;}.nli{font-size:.75rem;color:var(--mu2);cursor:pointer;font-weight:500;transition:color .15s;letter-spacing:.01em;}.nli:hover{color:var(--tx);}
+
+/* ── HERO ── */
+.hero{padding:7rem 2.5rem 5rem;max-width:1100px;margin:0 auto;position:relative;}
+.hero-inner{position:relative;z-index:1;max-width:660px;}
+.ey{display:inline-flex;align-items:center;gap:7px;font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--mu2);border:1px solid var(--bd);background:var(--sf);padding:4px 12px;border-radius:3px;margin-bottom:1.8rem;letter-spacing:.07em;text-transform:uppercase;}
+.dp{width:5px;height:5px;border-radius:50%;background:var(--grn);animation:dp 2.5s infinite;}
+@keyframes dp{0%,100%{opacity:1}50%{opacity:.25}}
+.hero h1{font-size:clamp(2rem,3.8vw,3rem);font-weight:800;line-height:1.1;letter-spacing:-.03em;margin-bottom:1.2rem;}
+.hero h1 em{font-style:normal;color:var(--ac2);}
+.hero-sub{font-size:.88rem;color:var(--mu2);line-height:1.9;max-width:520px;margin-bottom:2.5rem;}
+.br{display:flex;gap:.75rem;flex-wrap:wrap;}
+.bp{background:var(--ac);color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:.82rem;border:none;padding:.75rem 1.8rem;border-radius:5px;cursor:pointer;transition:all .18s;letter-spacing:.01em;}
+.bp:hover{background:#7b70f7;transform:translateY(-1px);box-shadow:0 4px 16px rgba(108,95,245,.25);}
+.bs{background:transparent;color:var(--mu2);font-family:'Syne',sans-serif;font-weight:500;font-size:.82rem;border:1px solid var(--bd);padding:.75rem 1.8rem;border-radius:5px;cursor:pointer;transition:all .18s;}
+.bs:hover{border-color:rgba(108,95,245,.4);color:var(--tx);background:rgba(108,95,245,.04);}
+
+/* ── METRICS BAR ── */
+.mbar{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--bd);border-radius:8px;max-width:1100px;margin:0 2.5rem 1.5rem;overflow:hidden;background:var(--sf);}
+.met{padding:1.4rem 1rem;text-align:center;border-right:1px solid var(--bd);transition:background .2s;}.met:last-child{border-right:none;}
+.met:hover{background:var(--sf2);}
+.mnum{font-size:1.5rem;font-weight:800;color:var(--tx);font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+.mlbl{font-family:'IBM Plex Mono',monospace;font-size:.57rem;color:var(--mu);margin-top:5px;letter-spacing:.08em;text-transform:uppercase;}
+
+/* ── LIVE TICKER ── */
+.live-ticker{max-width:1100px;margin:0 2.5rem 0;border:1px solid var(--bd);border-radius:6px;background:var(--sf);overflow:hidden;display:flex;align-items:stretch;}
+.lt-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--grn);background:rgba(58,184,130,.06);border-right:1px solid var(--bd);padding:.55rem .85rem;display:flex;align-items:center;gap:5px;white-space:nowrap;letter-spacing:.07em;text-transform:uppercase;}
+.lt-dot{width:5px;height:5px;border-radius:50%;background:var(--grn);animation:dp 1.8s infinite;}
+.lt-scroll{flex:1;overflow:hidden;position:relative;height:34px;}
+.lt-inner{display:flex;gap:2.5rem;position:absolute;white-space:nowrap;animation:ticker 30s linear infinite;top:50%;transform:translateY(-50%);}
+.lt-item{font-family:'IBM Plex Mono',monospace;font-size:.65rem;color:var(--mu2);display:flex;align-items:center;gap:.5rem;flex-shrink:0;}
+.lt-tag{font-size:.57rem;padding:1px 6px;border-radius:2px;font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;}
+.lt-warn{background:var(--red-bg);color:var(--red);border:1px solid rgba(224,92,92,.18);}
+.lt-ok{background:var(--grn-bg);color:var(--grn);border:1px solid rgba(58,184,130,.18);}
+.lt-info{background:var(--blu-bg);color:var(--blu);border:1px solid rgba(80,144,214,.18);}
+@keyframes ticker{0%{transform:translateX(0) translateY(-50%);}100%{transform:translateX(-50%) translateY(-50%);}}
+
+/* ── SECTIONS ── */
+.sec{padding:6rem 2.5rem;max-width:1100px;margin:0 auto;position:relative;z-index:1;}
+.sec-narrow{max-width:960px;}
+.stag{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--ac2);letter-spacing:.14em;margin-bottom:.5rem;text-transform:uppercase;}
+.stitle{font-size:1.6rem;font-weight:800;letter-spacing:-.025em;margin-bottom:.5rem;}
+.ssub{color:var(--mu2);font-size:.86rem;line-height:1.9;margin-bottom:2rem;max-width:580px;}
+.sec-div{height:1px;background:var(--bd);margin:0 2.5rem;}
+
+/* ── CARDS ── */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:8px;overflow:hidden;transition:border-color .2s;}
+.card:hover{border-color:rgba(108,95,245,.22);}
+.chdr{display:flex;align-items:center;gap:.5rem;padding:.8rem 1.2rem;border-bottom:1px solid var(--bd);background:var(--sf2);}
+.cdot{width:8px;height:8px;border-radius:50%;}
+.ctitle{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--mu2);margin-left:.35rem;flex:1;}
+.cbadge{font-family:'IBM Plex Mono',monospace;font-size:9px;padding:2px 7px;border-radius:3px;letter-spacing:.04em;}
+.bg-live{background:var(--grn-bg);color:var(--grn);border:1px solid rgba(58,184,130,.2);}
+.bg-sec{background:var(--red-bg);color:var(--red);border:1px solid rgba(224,92,92,.2);}
+
+/* ── PARSER ── */
+.demo-split{display:grid;grid-template-columns:1fr 1fr;}
+.dcol{padding:1rem 1.2rem;}.dcol:first-child{border-right:1px solid var(--bd);}
+.dlbl{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--mu);letter-spacing:.09em;margin-bottom:.65rem;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;}
+.dlbl-type{font-family:'IBM Plex Mono',monospace;font-size:.57rem;color:var(--ac2);background:rgba(108,95,245,.08);border:1px solid rgba(108,95,245,.2);padding:1px 6px;border-radius:2px;letter-spacing:.04em;}
+#live-input{width:100%;background:transparent;border:none;outline:none;font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:#a8a8c0;line-height:1.95;resize:none;min-height:220px;tab-size:2;}
+#live-input::placeholder{color:var(--mu);}
+.aout{min-height:220px;max-height:340px;overflow-y:auto;}
+.aout::-webkit-scrollbar{width:3px;}.aout::-webkit-scrollbar-track{background:transparent;}.aout::-webkit-scrollbar-thumb{background:var(--bd);}
+
+/* analysis line — animated entrance */
+.al{display:flex;align-items:flex-start;gap:.5rem;margin-bottom:3px;padding:3px 4px;border-radius:3px;transition:background .15s;animation:alIn .18s ease forwards;}
+@keyframes alIn{from{opacity:0;transform:translateX(-4px);}to{opacity:1;transform:none;}}
+.al:hover{background:rgba(255,255,255,.025);}
+.al-sev{width:3px;flex-shrink:0;border-radius:2px;align-self:stretch;min-height:16px;margin-top:2px;}
+.altxt{font-family:'IBM Plex Mono',monospace;font-size:.69rem;color:#8888a8;flex:1;line-height:1.6;word-break:break-all;}
+.altxt .key{color:#c0c0d8;font-weight:500;}.altxt .val{color:#7070a0;}.altxt .num{color:#9d8fff;}
+.atag{font-size:.57rem;padding:1px 6px;border-radius:2px;flex-shrink:0;margin-top:3px;font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;white-space:nowrap;cursor:default;}
+.at-s{background:var(--grn-bg);color:var(--grn);border:1px solid rgba(58,184,130,.2);}
+.at-w{background:var(--yel-bg);color:var(--yel);border:1px solid rgba(212,168,56,.2);}
+.at-d{background:var(--red-bg);color:var(--red);border:1px solid rgba(224,92,92,.2);}
+.at-i{background:var(--blu-bg);color:var(--blu);border:1px solid rgba(80,144,214,.2);}
+.at-m{background:rgba(157,143,255,.08);color:var(--ac2);border:1px solid rgba(157,143,255,.2);}
+.al-struct{font-family:'IBM Plex Mono',monospace;font-size:.67rem;color:#2a2a42;padding:5px 4px 2px;letter-spacing:.01em;animation:alIn .18s ease forwards;}
+.al-comment{font-family:'IBM Plex Mono',monospace;font-size:.67rem;color:#2a2a40;padding:2px 4px;font-style:italic;}
+
+/* threat detail box */
+.tbox{margin:.75rem 1.2rem;border-radius:6px;padding:.85rem 1.1rem;transition:all .25s;}
+.tb-c{background:rgba(224,92,92,.06);border:1px solid rgba(224,92,92,.18);}
+.tb-w{background:rgba(212,168,56,.05);border:1px solid rgba(212,168,56,.18);}
+.tb-i{background:rgba(80,144,214,.05);border:1px solid rgba(80,144,214,.18);}
+.tb-s{background:rgba(58,184,130,.05);border:1px solid rgba(58,184,130,.18);}
+.tb-head{font-family:'IBM Plex Mono',monospace;font-size:.63rem;letter-spacing:.06em;margin-bottom:5px;font-weight:600;text-transform:uppercase;}
+.tb-tech{font-size:.74rem;color:#8888a8;line-height:1.75;margin-bottom:.6rem;}
+.tb-beg{font-size:.74rem;line-height:1.7;padding:.5rem .75rem;border-radius:4px;background:rgba(255,255,255,.02);border-left:2px solid rgba(157,143,255,.3);color:#a8a8c0;}
+.tb-beg-lbl{font-family:'IBM Plex Mono',monospace;font-size:.57rem;color:var(--ac2);margin-bottom:3px;letter-spacing:.06em;}
+
+/* scores row */
+.scores-row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--bd);background:var(--sf2);}
+.sv{text-align:center;padding:1rem .75rem;border-right:1px solid var(--bd);}.sv:last-child{border-right:none;}
+.svn{font-size:.95rem;font-weight:800;font-family:'IBM Plex Mono',monospace;transition:color .3s;}
+.svl{font-size:.57rem;color:var(--mu);margin-top:3px;font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;}
+/* score bar underneath number */
+.sv-bar{height:2px;background:rgba(255,255,255,.04);border-radius:1px;margin:.4rem auto 0;width:40px;overflow:hidden;}
+.sv-bar-fill{height:100%;border-radius:1px;transition:width .5s cubic-bezier(.4,0,.2,1),background .3s;}
+
+/* detection flash */
+@keyframes detFlash{0%{background:rgba(224,92,92,.12);}100%{background:transparent;}}
+.det-flash{animation:detFlash .6s ease;}
+
+/* perf estimation */
+.perf-est{background:var(--sf);border:1px solid var(--bd);border-radius:8px;overflow:hidden;margin-top:.75rem;}
+.perf-header{padding:.65rem 1.2rem;background:var(--sf2);border-bottom:1px solid var(--bd);font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--mu2);letter-spacing:.09em;text-transform:uppercase;display:flex;align-items:center;gap:.6rem;}
+.perf-inner{display:grid;grid-template-columns:1fr 1fr 1fr;}
+.perf-col{padding:1rem 1.2rem;border-right:1px solid var(--bd);}.perf-col:last-child{border-right:none;}
+.perf-lbl{font-family:'IBM Plex Mono',monospace;font-size:.59rem;color:var(--mu);letter-spacing:.06em;margin-bottom:.5rem;text-transform:uppercase;}
+.perf-val{font-size:1.05rem;font-weight:800;font-family:'IBM Plex Mono',monospace;margin-bottom:.2rem;transition:color .3s;}
+.perf-sub{font-size:.69rem;color:#6060a0;line-height:1.7;}
+.fx-pos{color:var(--yel);}.fx-neg{color:var(--red);}.fx-ok{color:var(--grn);}
+.effect-item{display:flex;align-items:flex-start;gap:.45rem;font-family:'IBM Plex Mono',monospace;font-size:.67rem;color:#6060a0;line-height:1.6;margin-bottom:2px;}
+.effect-dot{width:3px;height:3px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:5px;}
+
+/* session intelligence */
+.session-box{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:1rem 1.2rem;margin-top:.75rem;}
+.sb-head{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--mu2);letter-spacing:.09em;margin-bottom:.75rem;text-transform:uppercase;}
+.sb-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;}
+.sb-item{text-align:center;background:var(--sf2);border:1px solid var(--bd);border-radius:5px;padding:.65rem .5rem;transition:border-color .2s;}
+.sb-item:hover{border-color:rgba(108,95,245,.22);}
+.sb-num{font-size:1.05rem;font-weight:800;font-family:'IBM Plex Mono',monospace;transition:color .3s;}
+.sb-lbl{font-size:.57rem;color:var(--mu);margin-top:2px;font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;}
+
+/* sample buttons */
+.sample-row{display:flex;gap:.5rem;flex-wrap:wrap;padding:.65rem 1.2rem;border-top:1px solid var(--bd);background:var(--sf2);align-items:center;}
+.sample-lbl{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--mu);white-space:nowrap;}
+.sample-btn{font-family:'IBM Plex Mono',monospace;font-size:.62rem;padding:3px 9px;border-radius:3px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--mu2);transition:all .15s;}
+.sample-btn:hover{border-color:rgba(108,95,245,.4);color:var(--ac2);background:rgba(108,95,245,.05);}
+.sample-btn.active{border-color:rgba(108,95,245,.45);color:var(--ac2);background:rgba(108,95,245,.08);}
+
+/* ── TERMINAL ── */
+.terminal{
+  background:#05050a;
+  border:1px solid var(--bd);
+  border-radius:8px;overflow:hidden;position:relative;
+  box-shadow:0 0 0 1px rgba(108,95,245,.08),0 8px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.03);
+}
+/* scanline overlay */
+.terminal::before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.06) 3px,rgba(0,0,0,.06) 4px);
+  animation:scanMove 12s linear infinite;
+}
+/* noise texture */
+.terminal::after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:.4;
+}
+@keyframes scanMove{0%{background-position:0 0;}100%{background-position:0 80px;}}
+
+/* glow pulse on terminal */
+@keyframes termGlow{0%,100%{box-shadow:0 0 0 1px rgba(108,95,245,.08),0 8px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.03);}50%{box-shadow:0 0 0 1px rgba(108,95,245,.15),0 8px 40px rgba(0,0,0,.6),0 0 20px rgba(108,95,245,.04),inset 0 1px 0 rgba(255,255,255,.03);}}
+.terminal.boot-glow{animation:termGlow 3s ease 1;}
+
+.term-hdr{
+  display:flex;align-items:center;gap:.5rem;
+  padding:.7rem 1.2rem;
+  border-bottom:1px solid var(--bd);
+  background:rgba(14,14,20,.95);
+  position:relative;z-index:4;
+}
+.term-hdr-left{display:flex;align-items:center;gap:.45rem;flex:1;}
+.term-hdr-title{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--mu2);margin-left:.3rem;}
+.term-hdr-title em{font-style:normal;color:var(--ac2);}
+.term-status-leds{display:flex;align-items:center;gap:.35rem;margin-left:auto;}
+.term-led{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.term-led.led-green{background:var(--grn);box-shadow:0 0 4px var(--grn);animation:ledPulse 2.2s ease-in-out infinite;}
+.term-led.led-yellow{background:var(--yel);}
+.term-led.led-red{background:var(--red);}
+@keyframes ledPulse{0%,100%{opacity:1}50%{opacity:.4}}
+.term-badge-row{display:flex;align-items:center;gap:.4rem;}
+.term-theme-btn{font-family:'IBM Plex Mono',monospace;font-size:.6rem;padding:2px 8px;border-radius:3px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--mu);transition:all .15s;}
+.term-theme-btn:hover{color:var(--ac2);border-color:rgba(108,95,245,.3);}
+
+.term-body{
+  padding:.85rem 1.1rem;
+  min-height:340px;max-height:520px;
+  font-family:'IBM Plex Mono',monospace;font-size:.72rem;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  position:relative;z-index:3;
+  background:transparent;
+  contain:layout style;
+}
+.term-body::-webkit-scrollbar{width:3px;}
+.term-body::-webkit-scrollbar-track{background:transparent;}
+.term-body::-webkit-scrollbar-thumb{background:rgba(108,95,245,.2);border-radius:2px;}
+
+/* tab autocomplete hint */
+.term-ac-hint{
+  position:absolute;bottom:60px;left:1.1rem;right:1.1rem;
+  background:#0d0d14;border:1px solid var(--bd);border-radius:5px;
+  z-index:10;overflow:hidden;display:none;
+  box-shadow:0 4px 20px rgba(0,0,0,.5);
+}
+.term-ac-hint.open{display:block;}
+.term-ac-item{
+  font-family:'IBM Plex Mono',monospace;font-size:.67rem;
+  padding:.35rem .9rem;color:var(--mu2);cursor:pointer;
+  display:flex;align-items:center;gap:.75rem;
+  transition:background .1s;
+}
+.term-ac-item:hover,.term-ac-item.selected{background:rgba(108,95,245,.08);color:var(--ac2);}
+.term-ac-item .ac-desc{color:var(--mu);font-size:.6rem;flex:1;text-align:right;}
+
+#term-input-row{
+  display:flex;align-items:center;gap:.45rem;
+  margin-top:.6rem;padding:.5rem .85rem;
+  background:rgba(255,255,255,.015);
+  border:1px solid rgba(30,30,40,.8);
+  border-radius:5px;
+  transition:border-color .2s,box-shadow .2s;
+  position:relative;z-index:5;
+}
+#term-input-row:focus-within{
+  border-color:rgba(108,95,245,.4);
+  box-shadow:0 0 0 2px rgba(108,95,245,.07),inset 0 0 8px rgba(108,95,245,.03);
+}
+.term-prompt{color:var(--ac2);font-family:'IBM Plex Mono',monospace;font-size:.72rem;flex-shrink:0;letter-spacing:-.01em;}
+.term-prompt-host{color:var(--mu2);font-size:.65rem;}
+.term-prompt-sep{color:rgba(108,95,245,.5);font-size:.72rem;margin:0 1px;}
+#term-cmd{background:transparent;border:none;outline:none;font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--tx);flex:1;caret-color:var(--ac2);}
+.term-cursor{width:7px;height:13px;background:var(--ac2);display:inline-block;vertical-align:middle;border-radius:1px;animation:termCursorBlink .9s step-end infinite;flex-shrink:0;opacity:.85;}
+@keyframes termCursorBlink{0%,100%{opacity:.85}50%{opacity:0}}
+
+/* output lines — GPU-composited entrance */
+@keyframes lineIn{from{opacity:0;translate:-3px 0;}to{opacity:1;translate:0 0;}}
+.tline{
+  line-height:1.85;display:flex;gap:.65rem;
+  animation:lineIn .1s ease forwards;
+  padding:1px 2px;border-radius:2px;
+  transition:background .12s;
+  word-break:break-word;
+  contain:layout;
+}
+.tline:hover{background:rgba(255,255,255,.018);}
+.tline.flash-red{background:rgba(224,92,92,.07);}
+.tline.flash-green{background:rgba(58,184,130,.07);}
+.tline.indent{padding-left:1.4rem;}
+
+@keyframes fi{to{opacity:1}}
+.tl-ts{color:var(--mu);font-size:.58rem;flex-shrink:0;font-variant-numeric:tabular-nums;user-select:none;padding-top:2px;min-width:55px;}
+.tl-ok{color:var(--grn);}
+.tl-warn{color:var(--yel);}
+.tl-err{color:var(--red);}
+.tl-info{color:var(--blu);}
+.tl-txt{color:#7070a0;}
+.tl-dim{color:var(--mu);}
+.tl-cmd{color:var(--ac2);}
+.tl-hi{color:#c4b8ff;font-weight:600;}
+.tl-num{color:#d4a838;}
+.tl-str{color:#78c48a;}
+.tl-sep{color:#2e2e48;}
+
+/* progress bar line */
+.tl-prog-wrap{display:flex;align-items:center;gap:.7rem;flex:1;}
+.tl-prog-bar{flex:1;max-width:160px;height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;}
+.tl-prog-fill{height:100%;border-radius:2px;transition:width .18s ease;}
+.tl-prog-pct{font-size:.6rem;color:var(--mu2);min-width:32px;text-align:right;}
+
+/* section separator */
+.tl-rule{color:#1e1e2a;font-size:.65rem;user-select:none;padding:2px 0;}
+
+/* typewriter span */
+.tw{overflow:hidden;white-space:nowrap;display:inline-block;}
+
+/* matrix overlay */
+#matrix-overlay{
+  position:fixed;inset:0;z-index:9999;
+  background:#000;
+  display:none;
+  cursor:pointer;
+}
+#matrix-overlay.open{display:block;}
+#matrix-canvas{width:100%;height:100%;display:block;}
+#matrix-close-hint{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  font-family:'IBM Plex Mono',monospace;font-size:.7rem;
+  color:rgba(0,200,0,.4);letter-spacing:.12em;text-transform:uppercase;
+  pointer-events:none;
+}
+
+/* watch mode badge */
+.watch-badge{
+  display:inline-flex;align-items:center;gap:.35rem;
+  font-family:'IBM Plex Mono',monospace;font-size:.6rem;
+  background:rgba(58,184,130,.07);border:1px solid rgba(58,184,130,.2);
+  color:var(--grn);padding:2px 8px;border-radius:3px;
+  margin-left:.5rem;
+}
+.watch-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--grn);animation:dp 1.4s infinite;}
+
+/* execution flash */
+@keyframes execFlash{0%{background:rgba(108,95,245,.08);}100%{background:transparent;}}
+.exec-flash{animation:execFlash .4s ease;}
+
+/* theme variants */
+.term-theme-green .tl-ok{color:#39ff14;}
+.term-theme-green .tl-cmd{color:#39ff14;}
+.term-theme-green .term-prompt{color:#39ff14;}
+.term-theme-green .term-cursor{background:#39ff14;}
+.term-theme-amber .tl-ok{color:#ffb000;}
+.term-theme-amber .tl-cmd{color:#ffb000;}
+.term-theme-amber .term-prompt{color:#ffb000;}
+.term-theme-amber .term-cursor{background:#ffb000;}
+.term-theme-cyber .tl-ok{color:#00fff5;}
+.term-theme-cyber .tl-cmd{color:#ff00aa;}
+.term-theme-cyber .term-prompt{color:#ff00aa;}
+.term-theme-cyber .term-cursor{background:#00fff5;}
+
+/* ── ARCHITECTURE MAP ── */
+.arch-wrap{background:var(--sf);border:1px solid var(--bd);border-radius:8px;overflow:hidden;}
+.arch-canvas-wrap{position:relative;height:300px;}
+#arch-canvas{width:100%;height:100%;}
+.arch-node-info{padding:.9rem 1.2rem;border-top:1px solid var(--bd);min-height:65px;background:var(--sf2);display:flex;align-items:flex-start;gap:1rem;}
+.id-label{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--mu2);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;margin-top:2px;min-width:90px;}
+.id-desc{font-size:.78rem;color:#7070a0;line-height:1.7;}
+
+/* ── SHARING ── */
+.share-demo{background:var(--sf);border:1px solid var(--bd);border-radius:8px;overflow:hidden;}
+.share-inner{padding:1.3rem;}
+.share-url{display:flex;align-items:center;justify-content:space-between;background:var(--sf2);border:1px solid var(--bd);border-radius:6px;padding:.75rem 1rem;margin-bottom:.9rem;gap:1rem;flex-wrap:wrap;}
+.surl{font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--ac2);}
+.smeta{display:flex;gap:.45rem;flex-wrap:wrap;}
+.spill{font-family:'IBM Plex Mono',monospace;font-size:.6rem;padding:2px 7px;border-radius:3px;}
+.sp-ttl{background:var(--grn-bg);color:var(--grn);border:1px solid rgba(58,184,130,.2);}
+.sp-burn{background:var(--red-bg);color:var(--red);border:1px solid rgba(224,92,92,.2);}
+.sp-enc{background:rgba(108,95,245,.08);color:var(--ac2);border:1px solid rgba(108,95,245,.2);}
+.sp-vol{background:var(--yel-bg);color:var(--yel);border:1px solid rgba(212,168,56,.2);}
+.countdown{display:flex;align-items:center;gap:.8rem;margin-bottom:.9rem;}
+.cd-lbl{font-family:'IBM Plex Mono',monospace;font-size:.65rem;color:var(--mu);white-space:nowrap;letter-spacing:.05em;}
+.cd-bar{flex:1;height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;}
+.cd-fill{height:100%;background:var(--grn);border-radius:2px;transition:width .5s linear,background .5s;}
+.cd-val{font-family:'IBM Plex Mono',monospace;font-size:.7rem;min-width:50px;text-align:right;transition:color .5s;}
+/* TTL selector */
+.ttl-sel{display:flex;gap:.4rem;margin-bottom:.9rem;align-items:center;}
+.ttl-sel-lbl{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--mu);letter-spacing:.05em;margin-right:.2rem;}
+.ttl-opt{font-family:'IBM Plex Mono',monospace;font-size:.62rem;padding:3px 9px;border-radius:3px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--mu2);transition:all .15s;}
+.ttl-opt:hover{border-color:rgba(108,95,245,.35);color:var(--ac2);}
+.ttl-opt.sel{border-color:rgba(108,95,245,.5);color:var(--ac2);background:rgba(108,95,245,.08);}
+.share-actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.85rem;}
+.burn-btn{background:transparent;color:var(--red);border:1px solid rgba(224,92,92,.2);font-family:'IBM Plex Mono',monospace;font-size:.72rem;padding:.5rem 1.1rem;border-radius:5px;cursor:pointer;transition:all .18s;}
+.burn-btn:hover{background:var(--red-bg);}
+.burn-btn:disabled{opacity:.3;cursor:default;}
+.new-btn{background:transparent;color:var(--mu2);border:1px solid var(--bd);font-family:'IBM Plex Mono',monospace;font-size:.72rem;padding:.5rem 1.1rem;border-radius:5px;cursor:pointer;transition:all .18s;}
+.new-btn:hover{border-color:rgba(108,95,245,.35);color:var(--ac2);}
+.del-log{background:#050508;border:1px solid var(--bd);border-radius:6px;padding:.85rem 1rem;min-height:70px;}
+.dline{font-family:'IBM Plex Mono',monospace;font-size:.66rem;line-height:2;display:flex;gap:.6rem;opacity:0;}
+.dline.show{animation:fi .3s forwards;}
+
+/* ── PRIVACY GRID ── */
+.priv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem;}
+.priv-card{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:1.1rem;transition:border-color .2s,transform .2s;}
+.priv-card:hover{border-color:rgba(108,95,245,.25);transform:translateY(-2px);}
+.priv-ic{font-size:1rem;margin-bottom:.55rem;display:block;opacity:.7;}
+.priv-title{font-size:.85rem;font-weight:700;margin-bottom:.3rem;}
+.priv-desc{font-size:.72rem;color:var(--mu2);line-height:1.7;}
+
+/* ── ROADMAP ── */
+.phase-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;}
+.phase{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:1.1rem;transition:border-color .2s,transform .2s;}
+.phase:hover{border-color:rgba(108,95,245,.25);transform:translateY(-2px);}
+.ph-num{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--mu2);letter-spacing:.08em;margin-bottom:.5rem;text-transform:uppercase;}
+.ph-title{font-size:.88rem;font-weight:700;margin-bottom:.6rem;}
+.ph-item{font-size:.72rem;color:#6868a0;display:flex;align-items:center;gap:.4rem;margin-bottom:.35rem;line-height:1.5;}
+.ph-item::before{content:'';width:3px;height:3px;border-radius:50%;flex-shrink:0;}
+.ph1 .ph-item::before{background:var(--grn);}
+.ph2 .ph-item::before{background:var(--yel);}
+.ph3 .ph-item::before{background:var(--ac2);}
+.ph4 .ph-item::before{background:var(--red);}
+.ph-tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.58rem;padding:2px 7px;border-radius:3px;margin-bottom:.6rem;}
+.t1{background:var(--grn-bg);color:var(--grn);border:1px solid rgba(58,184,130,.2);}
+.t2{background:var(--yel-bg);color:var(--yel);border:1px solid rgba(212,168,56,.2);}
+.t3{background:rgba(157,143,255,.08);color:#a78bfa;border:1px solid rgba(157,143,255,.22);}
+.t4{background:var(--red-bg);color:var(--red);border:1px solid rgba(224,92,92,.2);}
+
+/* ── API ── */
+.api-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.65rem;}
+.apic{background:var(--sf);border:1px solid var(--bd);border-radius:7px;padding:.9rem 1rem;transition:border-color .2s,transform .2s;}
+.apic:hover{border-color:rgba(108,95,245,.25);transform:translateY(-1px);}
+.am{font-family:'IBM Plex Mono',monospace;font-size:.6rem;padding:2px 6px;border-radius:3px;display:inline-block;margin-bottom:.45rem;}
+.apost{background:rgba(157,143,255,.1);color:#a78bfa;border:1px solid rgba(157,143,255,.22);}
+.aget{background:var(--grn-bg);color:var(--grn);border:1px solid rgba(58,184,130,.2);}
+.apath{font-family:'IBM Plex Mono',monospace;font-size:.78rem;font-weight:600;margin-bottom:.3rem;}
+.adesc{font-size:.69rem;color:var(--mu2);line-height:1.65;}
+
+/* ── CTA + FOOTER ── */
+.cta{border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:5.5rem 2.5rem;text-align:center;position:relative;}
+.cta::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 70% at 50% 50%,rgba(108,95,245,.05),transparent 65%);pointer-events:none;}
+.cta h2{font-size:1.9rem;font-weight:800;letter-spacing:-.03em;margin-bottom:.6rem;position:relative;}
+.cta p{color:var(--mu2);font-size:.86rem;margin-bottom:2.2rem;position:relative;}
+.footer{padding:1.4rem 2.5rem;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--bd);}
+.fl{font-size:.88rem;font-weight:800;}.fl em{font-style:normal;color:var(--ac2);}
+.fc{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--mu);letter-spacing:.04em;}
+
+/* scroll reveal — composited properties only */
+.reveal{opacity:0;translate:0 16px;transition:opacity .5s ease,translate .5s ease;}
+.reveal.visible{opacity:1;translate:0 0;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  .nav{padding:.75rem 1.2rem;}.nl{gap:1rem;}
+  .hero{padding:4.5rem 1.2rem 3.5rem;}
+  .mbar{grid-template-columns:repeat(2,1fr);margin:0 1.2rem 1rem;}
+  .live-ticker{margin:0 1.2rem;}
+  .sec{padding:4rem 1.2rem;}.sec-div{margin:0 1.2rem;}
+  .demo-split{grid-template-columns:1fr;}.dcol:first-child{border-right:none;border-bottom:1px solid var(--bd);}
+  .scores-row{grid-template-columns:repeat(2,1fr);}
+  .perf-inner{grid-template-columns:1fr;}
+  .perf-col{border-right:none;border-bottom:1px solid var(--bd);}.perf-col:last-child{border-bottom:none;}
+  .sb-grid{grid-template-columns:repeat(3,1fr);}
+  .phase-grid{grid-template-columns:1fr 1fr;}
+  .api-grid{grid-template-columns:1fr 1fr;}
+  .term-body{min-height:260px;max-height:420px;font-size:.68rem;}
+  .tl-ts{min-width:46px;font-size:.56rem;}
+  .sample-row{gap:.4rem;padding:.55rem .85rem;}
+  #live-input{font-size:.68rem;min-height:180px;}
+}
+@media(max-width:420px){
+  .phase-grid{grid-template-columns:1fr;}
+  .api-grid{grid-template-columns:1fr;}
+  .sb-grid{grid-template-columns:repeat(2,1fr);}
+}
+
+/* ── HOVER GLOW — cards ── */
+.priv-card:hover,.phase:hover,.apic:hover{
+  box-shadow:0 0 0 1px rgba(108,95,245,.2),0 4px 24px rgba(108,95,245,.07);
+}
+.card:hover{
+  box-shadow:0 0 0 1px rgba(108,95,245,.18),0 8px 32px rgba(108,95,245,.06);
+}
+
+/* ── PARSE LINE ENTER — stagger via nth-child ── */
+.aout .al:nth-child(1){animation-delay:0ms;}
+.aout .al:nth-child(2){animation-delay:18ms;}
+.aout .al:nth-child(3){animation-delay:36ms;}
+.aout .al:nth-child(4){animation-delay:54ms;}
+.aout .al:nth-child(5){animation-delay:72ms;}
+.aout .al:nth-child(n+6){animation-delay:90ms;}
+
+/* ── PERFORMANCE: layout containment on burst-rendered regions ── */
+.aout{contain:layout style;}
+#term-output{contain:layout style;}
+.lt-inner{will-change:transform;}
+.sv-bar-fill{will-change:width;}
+.cd-fill{will-change:width,background;}
+
+/* ── SCORE BAR transition ── */
+.sv:hover .sv-bar-fill{filter:brightness(1.2);}
+
+/* ── TERMINAL focus ring (moved to terminal block) ── */
+#term-cmd:focus{outline:none;}
+
+/* ── SAMPLE BTN active glow ── */
+.sample-btn.active{
+  border-color:rgba(108,95,245,.5);color:var(--ac2);
+  background:rgba(108,95,245,.08);
+  box-shadow:0 0 0 2px rgba(108,95,245,.1);
+}
+
+/* ── SHARING new/burn button hover ── */
+.burn-btn:not(:disabled):hover{box-shadow:0 0 0 1px rgba(224,92,92,.3);}
+.new-btn:hover{box-shadow:0 0 0 1px rgba(108,95,245,.25);}
+
+/* ── THREAT DETAIL BOX animate in ── */
+#tbox{transition:opacity .2s,transform .2s;}
+
+/* ── PARSE STATS label ── */
+.dlbl-stats{font-family:'IBM Plex Mono',monospace;font-size:.57rem;color:var(--mu);margin-left:auto;}
+
+/* ── COPY URL BUTTON ── */
+.copy-btn{font-family:'IBM Plex Mono',monospace;font-size:.62rem;padding:3px 10px;border-radius:3px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--mu2);transition:all .15s;flex-shrink:0;}
+.copy-btn:hover{border-color:rgba(108,95,245,.4);color:var(--ac2);background:rgba(108,95,245,.05);}
+.copy-btn.copied{border-color:rgba(58,184,130,.4);color:var(--grn);background:rgba(58,184,130,.06);}
+
+/* ── MOBILE NAV HAMBURGER ── */
+.nav-ham{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;background:none;border:none;}
+.nav-ham span{width:18px;height:2px;background:var(--mu2);border-radius:1px;transition:all .2s;}
+.nav-mobile{display:none;flex-direction:column;gap:0;background:rgba(9,9,11,.98);border-bottom:1px solid var(--bd);padding:0 2.5rem;}
+.nav-mobile.open{display:flex;}
+.nav-mobile .nli{padding:.75rem 0;border-bottom:1px solid rgba(30,30,39,.5);font-size:.82rem;}
+.nav-mobile .nli:last-child{border-bottom:none;}
+@media(max-width:640px){
+  .nl{display:none;}
+  .nav-ham{display:flex;}
+}
+
+/* ── MEMORY LIFECYCLE SECTION ── */
+.mem-lifecycle{background:var(--sf);border:1px solid var(--bd);border-radius:8px;overflow:hidden;margin-top:.5rem;}
+.mem-header{padding:.7rem 1.2rem;background:var(--sf2);border-bottom:1px solid var(--bd);font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--mu2);letter-spacing:.09em;text-transform:uppercase;display:flex;align-items:center;gap:.75rem;}
+.mem-stages{display:flex;overflow-x:auto;scrollbar-width:none;}
+.mem-stages::-webkit-scrollbar{display:none;}
+.mem-stage{flex:1;min-width:110px;padding:1rem;border-right:1px solid var(--bd);text-align:center;position:relative;transition:background .2s;}
+.mem-stage:last-child{border-right:none;}
+.mem-stage.active{background:rgba(108,95,245,.05);}
+.mem-stage.done{background:rgba(58,184,130,.04);}
+.mem-stage.destroyed{background:rgba(224,92,92,.04);}
+.mem-stage-ic{font-size:.95rem;margin-bottom:.45rem;opacity:.6;}
+.mem-stage-label{font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--mu2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.3rem;}
+.mem-stage-val{font-size:.78rem;font-weight:700;transition:color .4s;}
+.mem-arrow{position:absolute;right:-8px;top:50%;transform:translateY(-50%);font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--bd);z-index:1;}
+.mem-log{border-top:1px solid var(--bd);padding:.65rem 1.2rem;min-height:48px;display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;}
+.mem-log-entry{font-family:'IBM Plex Mono',monospace;font-size:.6rem;padding:2px 7px;border-radius:3px;animation:alIn .2s ease;}
+.ml-alloc{background:rgba(80,144,214,.07);color:var(--blu);border:1px solid rgba(80,144,214,.15);}
+.ml-active{background:rgba(58,184,130,.07);color:var(--grn);border:1px solid rgba(58,184,130,.15);}
+.ml-expire{background:rgba(212,168,56,.07);color:var(--yel);border:1px solid rgba(212,168,56,.15);}
+.ml-wipe{background:rgba(224,92,92,.07);color:var(--red);border:1px solid rgba(224,92,92,.15);}
+.ml-free{background:rgba(108,95,245,.07);color:var(--ac2);border:1px solid rgba(108,95,245,.15);}
+
+/* ── SEARCH RESULT in terminal ── */
+.search-hit{display:flex;flex-direction:column;margin-bottom:.5rem;padding:.4rem .6rem;background:rgba(255,255,255,.012);border-radius:4px;border-left:2px solid var(--ac);}
+.sh-key{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--ac2);margin-bottom:2px;}
+.sh-meta{font-family:'IBM Plex Mono',monospace;font-size:.64rem;color:var(--mu2);}
+
+/* ── IMPROVED ANALYSIS LINE syntax highlighting ── */
+.syn-key{color:#c4b8ff;font-weight:500;}
+.syn-val-dword{color:#9d8fff;}
+.syn-val-str{color:#78c48a;}
+.syn-val-num{color:#d4a838;}
+.syn-eq{color:#4e4e66;}
+.syn-hive{color:#5090d6;font-size:.65rem;}
+.syn-comment{color:#2e2e48;font-style:italic;}
+.syn-section{color:#3a3a58;}
+
+/* ── EXPORT BUTTON ── */
+.export-btn{font-family:'IBM Plex Mono',monospace;font-size:.62rem;padding:3px 10px;border-radius:3px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--mu2);transition:all .15s;margin-left:auto;}
+.export-btn:hover{border-color:rgba(108,95,245,.4);color:var(--ac2);background:rgba(108,95,245,.05);}
+
+/* ── RESPONSIVE: scores on 2 cols mobile ── */
+@media(max-width:480px){
+  .scores-row{grid-template-columns:1fr 1fr;}
+  .sb-grid{grid-template-columns:repeat(3,1fr);}
+  .mem-stages{flex-wrap:nowrap;}
+  .ttl-sel{flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor-glow" style="position:fixed;width:320px;height:320px;border-radius:50%;pointer-events:none;z-index:0;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(108,95,245,.04) 0%,transparent 70%);transition:opacity .3s;opacity:0;top:0;left:0;"></div>
+<canvas id="vx-particles" style="position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;"></canvas>
+<nav class="nav">
+  <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})"><em>V</em>yrnex</div>
+  <div class="nl">
+    <span class="nli" onclick="sTo('parser-sec')">Parser</span>
+    <span class="nli" onclick="sTo('terminal-sec')">Terminal</span>
+    <span class="nli" onclick="sTo('arch-sec')">Architecture</span>
+    <span class="nli" onclick="sTo('share-sec')">Relay</span>
+    <span class="nli" onclick="sTo('memlc-sec')">Memory</span>
+    <span class="nli" onclick="sTo('roadmap-sec')">Roadmap</span>
+    <span class="nli" onclick="sTo('api-sec')">API</span>
+  </div>
+  <div class="npill">Intelligence Lab</div>
+  <button class="nav-ham" id="nav-ham" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+<div class="nav-mobile" id="nav-mobile">
+  <span class="nli" onclick="sTo('parser-sec');closeNav()">Parser</span>
+  <span class="nli" onclick="sTo('terminal-sec');closeNav()">Terminal</span>
+  <span class="nli" onclick="sTo('arch-sec');closeNav()">Architecture</span>
+  <span class="nli" onclick="sTo('share-sec');closeNav()">Relay</span>
+  <span class="nli" onclick="sTo('memlc-sec');closeNav()">Memory</span>
+  <span class="nli" onclick="sTo('roadmap-sec');closeNav()">Roadmap</span>
+  <span class="nli" onclick="sTo('api-sec');closeNav()">API</span>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="ey"><div class="dp"></div>Real-time · Zero persistence · Tweak intelligence</div>
+    <h1>The internet is full of<br><em>fake FPS tweaks.</em></h1>
+    <p class="hero-sub">Vyrnex parses every line of your gaming config in real-time — detecting dangerous registry edits, exposing placebo tweaks, flagging deprecated settings, and scoring your actual performance impact. Stateless, sandboxed, and honest.</p>
+    <div class="br">
+      <button class="bp" onclick="sTo('parser-sec')">Try live parser →</button>
+      <button class="bs" onclick="sTo('terminal-sec')">Open terminal</button>
+    </div>
+  </div>
+</div>
+
+<!-- METRICS -->
+<div class="reveal" style="max-width:1100px;margin:0 auto;">
+  <div class="mbar">
+    <div class="met"><div class="mnum" id="m1">0</div><div class="mlbl">Unsafe tweaks blocked</div></div>
+    <div class="met"><div class="mnum" id="m2">0</div><div class="mlbl">Threat signatures</div></div>
+    <div class="met"><div class="mnum" id="m3">0</div><div class="mlbl">Snippets destroyed</div></div>
+    <div class="met"><div class="mnum" id="m4">0</div><div class="mlbl">Active sessions</div></div>
+  </div>
+</div>
+
+<!-- LIVE TICKER -->
+<div class="reveal" style="max-width:1100px;margin:.85rem auto 0;">
+  <div class="live-ticker">
+    <div class="lt-badge"><div class="lt-dot"></div>Live</div>
+    <div class="lt-scroll"><div class="lt-inner" id="ticker-inner"></div></div>
+  </div>
+</div>
+
+<div class="sec-div" style="margin-top:4.5rem;"></div>
+
+<!-- PARSER -->
+<div class="sec sec-narrow" id="parser-sec">
+  <div class="stag reveal">Module 01 · Tweak Intelligence</div>
+  <div class="stitle reveal">Live config analysis</div>
+  <p class="ssub reveal">Paste any <code style="font-family:'IBM Plex Mono',monospace;font-size:.8em;background:rgba(255,255,255,.05);padding:1px 6px;border-radius:3px;">.reg</code> / <code style="font-family:'IBM Plex Mono',monospace;font-size:.8em;background:rgba(255,255,255,.05);padding:1px 6px;border-radius:3px;">.cfg</code> / <code style="font-family:'IBM Plex Mono',monospace;font-size:.8em;background:rgba(255,255,255,.05);padding:1px 6px;border-radius:3px;">.ini</code> content. Every key is classified against 18,600+ threat signatures — dangers, placebos, deprecated settings — scored as you type.</p>
+
+  <div class="card reveal" style="margin-bottom:.75rem;">
+    <div class="chdr">
+      <div class="cdot" style="background:var(--red);"></div>
+      <div class="cdot" style="background:var(--yel);margin-left:-4px;"></div>
+      <div class="cdot" style="background:var(--grn);margin-left:-4px;"></div>
+      <span class="ctitle" id="parser-filename">sandbox.reg</span>
+      <span class="cbadge bg-live">LIVE</span>
+      <button class="export-btn" onclick="exportReport()" title="Export analysis report">⬇ Export</button>
+    </div>
+
+    <div class="sample-row">
+      <span class="sample-lbl">Load sample:</span>
+      <button class="sample-btn" id="sb-fps"    onclick="loadSample('fps_pack')">FPS Pack (dangerous)</button>
+      <button class="sample-btn" id="sb-placebo" onclick="loadSample('placebo_pack')">Placebo Pack</button>
+      <button class="sample-btn" id="sb-safe"   onclick="loadSample('safe_config')">Safe Config</button>
+      <button class="sample-btn" id="sb-mixed"  onclick="loadSample('mixed')">Mixed Config</button>
+      <button class="sample-btn" id="sb-cfg"    onclick="loadSample('cs2_cfg')">CS2 / Apex .cfg</button>
+      <button class="sample-btn" id="sb-ini"    onclick="loadSample('ini_config')">Game .ini</button>
+    </div>
+
+    <div class="demo-split">
+      <div class="dcol">
+        <div class="dlbl">
+          <span>Input — paste config</span>
+          <span class="dlbl-type" id="detected-type">—</span>
+        </div>
+        <textarea id="live-input" spellcheck="false"
+          placeholder="Paste .reg, .cfg, or .ini content here...&#10;&#10;Example:&#10;[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\PriorityControl]&#10;&quot;Win32PrioritySeparation&quot;=dword:26"></textarea>
+      </div>
+      <div class="dcol">
+        <div class="dlbl"><span>Analysis — per-line classification</span><span class="dlbl-stats" id="parse-stats" style="font-family:'IBM Plex Mono',monospace;font-size:.57rem;color:var(--mu);"></span></div>
+        <div class="aout" id="aout"><div style="font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--mu);margin-top:.5rem;">Awaiting input...</div></div>
+      </div>
+    </div>
+
+    <div id="tbox" class="tbox tb-c" style="display:none;">
+      <div class="tb-head" id="tb-head"></div>
+      <div class="tb-tech" id="tb-tech"></div>
+      <div class="tb-beg"><div class="tb-beg-lbl">Plain English</div><span id="tb-beg"></span></div>
+    </div>
+
+    <div class="scores-row">
+      <div class="sv">
+        <div class="svn" id="sc1" style="color:var(--mu);">—</div>
+        <div class="sv-bar"><div class="sv-bar-fill" id="sc1-bar" style="width:0%;background:var(--mu);"></div></div>
+        <div class="svl">SECURITY</div>
+      </div>
+      <div class="sv">
+        <div class="svn" id="sc2" style="color:var(--mu);">—</div>
+        <div class="sv-bar"><div class="sv-bar-fill" id="sc2-bar" style="width:0%;background:var(--mu);"></div></div>
+        <div class="svl">STABILITY</div>
+      </div>
+      <div class="sv">
+        <div class="svn" id="sc3" style="color:var(--mu);">—</div>
+        <div class="sv-bar"><div class="sv-bar-fill" id="sc3-bar" style="width:0%;background:var(--mu);"></div></div>
+        <div class="svl">FPS IMPACT</div>
+      </div>
+      <div class="sv">
+        <div class="svn" id="sc4" style="color:var(--mu);">—</div>
+        <div class="sv-bar"><div class="sv-bar-fill" id="sc4-bar" style="width:0%;background:var(--mu);"></div></div>
+        <div class="svl">PLACEBO %</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="perf-est" id="simbox" style="display:none;">
+    <div class="perf-header"><span style="color:var(--yel);">◈</span>Performance estimation — predicted real-world impact</div>
+    <div class="perf-inner">
+      <div class="perf-col">
+        <div class="perf-lbl">Claimed FPS gain</div>
+        <div class="perf-val fx-pos" id="sim-claim">—</div>
+        <div class="perf-sub">Per pack marketing</div>
+      </div>
+      <div class="perf-col">
+        <div class="perf-lbl">Predicted real gain</div>
+        <div class="perf-val fx-neg" id="sim-real">—</div>
+        <div class="perf-sub" id="sim-reason">CPU scheduling analysis</div>
+      </div>
+      <div class="perf-col">
+        <div class="perf-lbl">Side effects</div>
+        <div id="sim-effects"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="session-box" id="sessbox" style="display:none;">
+    <div class="sb-head">Session intelligence — config breakdown</div>
+    <div class="sb-grid">
+      <div class="sb-item"><div class="sb-num" id="ss-crit"  style="color:var(--red);">0</div><div class="sb-lbl">CRITICAL</div></div>
+      <div class="sb-item"><div class="sb-num" id="ss-unsafe" style="color:var(--red);">0</div><div class="sb-lbl">UNSAFE</div></div>
+      <div class="sb-item"><div class="sb-num" id="ss-dep"   style="color:var(--yel);">0</div><div class="sb-lbl">DEPRECATED</div></div>
+      <div class="sb-item"><div class="sb-num" id="ss-plac"  style="color:var(--mu2);">0</div><div class="sb-lbl">PLACEBO</div></div>
+      <div class="sb-item"><div class="sb-num" id="ss-safe"  style="color:var(--grn);">0</div><div class="sb-lbl">SAFE</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-div"></div>
+
+<!-- TERMINAL -->
+<div id="matrix-overlay" onclick="closeMatrix()" title="Press ESC to close">
+  <canvas id="matrix-canvas"></canvas>
+  <div id="matrix-close-hint">[ ESC / CLICK TO EXIT ]</div>
+</div>
+
+<div class="sec sec-narrow" id="terminal-sec">
+  <div class="stag reveal">Module 02 · Terminal</div>
+  <div class="stitle reveal">Infrastructure shell</div>
+  <p class="ssub reveal">Simulated Vyrnex infrastructure console. Type <code style="font-family:'IBM Plex Mono',monospace;font-size:.8em;background:rgba(255,255,255,.05);padding:1px 6px;border-radius:3px;">help</code> for all commands. Tab to autocomplete. ↑↓ for history.</p>
+  <div class="terminal reveal" id="terminal-root">
+    <div class="term-hdr">
+      <div class="term-hdr-left">
+        <div class="cdot" style="background:#e05c5c;"></div>
+        <div class="cdot" style="background:#d4a838;margin-left:-3px;"></div>
+        <div class="cdot" style="background:#3ab882;margin-left:-3px;"></div>
+        <span class="term-hdr-title"><em>vyrnex</em>@intel-node-01 — v2.0.0</span>
+      </div>
+      <div class="term-badge-row">
+        <div class="term-status-leds">
+          <div class="term-led led-green" title="Engine online"></div>
+          <div class="term-led led-yellow" title="Active sessions"></div>
+          <div class="term-led led-red" id="term-threat-led" title="Threat activity" style="opacity:.2;"></div>
+        </div>
+        <button class="term-theme-btn" onclick="termCycleTheme()" title="Cycle terminal theme">THEME</button>
+        <span class="cbadge bg-live" id="term-mode-badge">SHELL</span>
+      </div>
+    </div>
+    <div style="position:relative;">
+      <div class="term-body" id="term-body">
+        <div id="term-output"></div>
+        <div id="term-input-row">
+          <span class="term-prompt"><span class="term-prompt-host">vyrnex</span><span class="term-prompt-sep">@</span><span style="color:var(--mu2);font-family:'IBM Plex Mono',monospace;font-size:.65rem;">node-01</span><span class="term-prompt-sep"> $ </span></span>
+          <input id="term-cmd" type="text" spellcheck="false" placeholder="" autocomplete="off" aria-label="Terminal input">
+          <div class="term-cursor" id="term-cursor"></div>
+        </div>
+      </div>
+      <div class="term-ac-hint" id="term-ac-hint"></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-div"></div>
+
+<!-- ARCHITECTURE MAP -->
+<div class="sec" id="arch-sec">
+  <div class="stag reveal">Module 03 · System map</div>
+  <div class="stitle reveal">Architecture</div>
+  <p class="ssub reveal">Click any component to see its role inside the Vyrnex engine. Lines show live data flow.</p>
+  <div class="arch-wrap reveal">
+    <div class="arch-canvas-wrap"><canvas id="arch-canvas"></canvas></div>
+    <div class="arch-node-info" id="arch-info">
+      <div class="id-label">Select node</div>
+      <div class="id-desc">Click any component above to explore its function inside the Vyrnex engine.</div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-div"></div>
+
+<!-- SHARING -->
+<div class="sec sec-narrow" id="share-sec">
+  <div class="stag reveal">Module 04 · Ephemeral relay</div>
+  <div class="stitle reveal">Secure snippet sharing</div>
+  <p class="ssub reveal">Burn-after-read, end-to-end encrypted. Every snippet has a TTL and self-destructs on access or expiry — no recoverable trace.</p>
+  <div class="share-demo reveal">
+    <div class="share-inner">
+      <div class="share-url">
+        <span class="surl">vyrnex.dev/s/<strong id="snippet-id">ax91kf</strong></span>
+        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;">
+          <div class="smeta">
+            <span class="spill sp-ttl">TTL <span id="ttl-val">3600</span>s</span>
+            <span class="spill sp-burn">BURN-AFTER-READ</span>
+            <span class="spill sp-enc">E2E ENCRYPTED</span>
+            <span class="spill sp-vol">VOLATILE</span>
+          </div>
+          <button class="copy-btn" id="copy-url-btn" onclick="copySnippetUrl()">Copy URL</button>
+        </div>
+      </div>
+      <div class="ttl-sel">
+        <span class="ttl-sel-lbl">TTL:</span>
+        <button class="ttl-opt" onclick="setTTL(60,this)">60s</button>
+        <button class="ttl-opt" onclick="setTTL(300,this)">5 min</button>
+        <button class="ttl-opt sel" onclick="setTTL(3600,this)">1 hr</button>
+        <button class="ttl-opt" onclick="setTTL(86400,this)">24 hr</button>
+      </div>
+      <div class="countdown">
+        <span class="cd-lbl">EXPIRY</span>
+        <div class="cd-bar"><div class="cd-fill" id="cd-fill" style="width:100%;"></div></div>
+        <span class="cd-val" id="cd-txt">3600s</span>
+      </div>
+      <div class="share-actions">
+        <button class="burn-btn" id="burn-btn" onclick="burnSnippet()">Destroy snippet</button>
+        <button class="new-btn"               onclick="newSnippet()">New snippet</button>
+      </div>
+      <div class="del-log" id="del-log"><span style="font-family:'IBM Plex Mono',monospace;font-size:.65rem;color:var(--mu);">Awaiting destruction trigger...</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-div"></div>
+
+<!-- MEMORY LIFECYCLE -->
+<div class="sec sec-narrow" id="memlc-sec">
+  <div class="stag reveal">Module 05 · Memory lifecycle</div>
+  <div class="stitle reveal">What actually happens to your data</div>
+  <p class="ssub reveal">Every snippet passes through five stages. At destruction, all three overwrite passes are logged. You can watch the process in real-time.</p>
+  <div class="mem-lifecycle reveal">
+    <div class="mem-header">
+      <span style="color:var(--grn);">◉</span>
+      Live memory lifecycle — session <span id="mem-sid" style="color:var(--ac2);">--</span>
+      <button class="new-btn" style="margin-left:auto;padding:2px 10px;font-size:.6rem;" onclick="triggerMemCycle()">Simulate lifecycle</button>
+    </div>
+    <div class="mem-stages" id="mem-stages">
+      <div class="mem-stage" id="ms0">
+        <div class="mem-stage-ic">◌</div>
+        <div class="mem-stage-label">Allocate</div>
+        <div class="mem-stage-val" id="ms0v" style="color:var(--mu);">—</div>
+        <div class="mem-arrow">›</div>
+      </div>
+      <div class="mem-stage" id="ms1">
+        <div class="mem-stage-ic">◍</div>
+        <div class="mem-stage-label">Encrypt</div>
+        <div class="mem-stage-val" id="ms1v" style="color:var(--mu);">—</div>
+        <div class="mem-arrow">›</div>
+      </div>
+      <div class="mem-stage" id="ms2">
+        <div class="mem-stage-ic">◎</div>
+        <div class="mem-stage-label">TTL Active</div>
+        <div class="mem-stage-val" id="ms2v" style="color:var(--mu);">—</div>
+        <div class="mem-arrow">›</div>
+      </div>
+      <div class="mem-stage" id="ms3">
+        <div class="mem-stage-ic">◈</div>
+        <div class="mem-stage-label">Overwrite</div>
+        <div class="mem-stage-val" id="ms3v" style="color:var(--mu);">—</div>
+        <div class="mem-arrow">›</div>
+      </div>
+      <div class="mem-stage" id="ms4">
+        <div class="mem-stage-ic">◼</div>
+        <div class="mem-stage-label">Freed</div>
+        <div class="mem-stage-val" id="ms4v" style="color:var(--mu);">—</div>
+      </div>
+    </div>
+    <div class="mem-log" id="mem-log">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--mu);">Click "Simulate lifecycle" to watch a snippet lifecycle in real-time.</span>
+    </div>
+  </div>
+</div>
+
+<div class="sec-div"></div>
+
+<!-- PRIVACY -->
+<div class="sec">
+  <div class="stag reveal">Privacy</div>
+  <div class="stitle reveal">Zero-retention architecture</div>
+  <p class="ssub reveal">Designed so that nothing persists beyond the session boundary.</p>
+  <div class="priv-grid">
+    <div class="priv-card reveal"><div class="priv-ic">◎</div><div class="priv-title">RAM-only storage</div><div class="priv-desc">All snippets and configs live in volatile memory. No SSD writes. No disk persistence at any layer.</div></div>
+    <div class="priv-card reveal"><div class="priv-ic">◌</div><div class="priv-title">Automatic deletion</div><div class="priv-desc">Every object has a TTL. On expiry, allocations are overwritten with random bytes and freed.</div></div>
+    <div class="priv-card reveal"><div class="priv-ic">◍</div><div class="priv-title">No user tracking</div><div class="priv-desc">No accounts. No sessions. No persistent identifiers. No behavioral profiling of any kind.</div></div>
+    <div class="priv-card reveal"><div class="priv-ic">◈</div><div class="priv-title">Stateless design</div><div class="priv-desc">Every request is an independent transaction. No memory of previous interactions server-side.</div></div>
+    <div class="priv-card reveal"><div class="priv-ic">◻</div><div class="priv-title">No log retention</div><div class="priv-desc">Access logs are discarded at session boundary. No analytics tied to individual content.</div></div>
+    <div class="priv-card reveal"><div class="priv-ic">◼</div><div class="priv-title">Sandboxed execution</div><div class="priv-desc">All parsing runs in isolated sandboxes with strict rate limits, input caps, and timeout protection.</div></div>
+  </div>
+</div>
+
+<div class="sec-div"></div>
+
+<!-- ROADMAP -->
+<div class="sec" id="roadmap-sec">
+  <div class="stag reveal">Roadmap</div>
+  <div class="stitle reveal">Four phases</div>
+  <p class="ssub reveal">Build fewer features. Make them real.</p>
+  <div class="phase-grid">
+    <div class="phase ph1 reveal"><div class="ph-tag t1">MVP</div><div class="ph-num">Phase 1</div><div class="ph-title">Core parser</div><div class="ph-item">Regex-based tokenizer</div><div class="ph-item">Live per-line warnings</div><div class="ph-item">Risk classification</div><div class="ph-item">Score output</div></div>
+    <div class="phase ph2 reveal"><div class="ph-tag t2">Intelligence</div><div class="ph-num">Phase 2</div><div class="ph-title">Threat engine</div><div class="ph-item">18,600+ signature DB</div><div class="ph-item">Placebo probability</div><div class="ph-item">FPS impact scoring</div><div class="ph-item">Pack fingerprinting</div></div>
+    <div class="phase ph3 reveal"><div class="ph-tag t3">Platform</div><div class="ph-num">Phase 3</div><div class="ph-title">Ecosystem</div><div class="ph-item">Public API</div><div class="ph-item">Cloud infrastructure</div><div class="ph-item">Advanced sharing relay</div><div class="ph-item">Community reputation</div></div>
+    <div class="phase ph4 reveal"><div class="ph-tag t4">AI</div><div class="ph-num">Phase 4</div><div class="ph-title">Intelligence</div><div class="ph-item">AI-powered analysis</div><div class="ph-item">Benchmark prediction</div><div class="ph-item">VSCode extension</div><div class="ph-item">IDE integration</div></div>
+  </div>
+</div>
+
+<div class="sec-div"></div>
+
+<!-- API -->
+<div class="sec" id="api-sec">
+  <div class="stag reveal">API</div>
+  <div class="stitle reveal">Platform endpoints</div>
+  <p class="ssub reveal">Integrate Vyrnex into Discord bots, game launchers, browser extensions, and IDE plugins.</p>
+  <div class="api-grid">
+    <div class="apic reveal"><span class="am apost">POST</span><div class="apath">/api/analyze</div><div class="adesc">Parse and score a config with per-line classification and trust metrics.</div></div>
+    <div class="apic reveal"><span class="am apost">POST</span><div class="apath">/api/share</div><div class="adesc">Create an encrypted volatile snippet with TTL and burn-after-read mode.</div></div>
+    <div class="apic reveal"><span class="am aget">GET</span><div class="apath">/api/report</div><div class="adesc">Retrieve a full analysis report by job ID before expiration.</div></div>
+    <div class="apic reveal"><span class="am aget">GET</span><div class="apath">/api/threat-scan</div><div class="adesc">Deep scan: INFO / LOW / MEDIUM / HIGH / CRITICAL severity levels.</div></div>
+    <div class="apic reveal"><span class="am aget">GET</span><div class="apath">/api/placebo-check</div><div class="adesc">Cross-reference against the placebo database and archived pack signatures.</div></div>
+    <div class="apic reveal"><span class="am aget">GET</span><div class="apath">/api/reputation</div><div class="adesc">Community trust scores for known registry keys and tweak patterns.</div></div>
+  </div>
+</div>
+
+<div class="cta">
+  <h2>Real intelligence.<br>Zero footprint.</h2>
+  <p>The tweak intelligence engine is the core of Vyrnex. Build it right.</p>
+  <div class="br" style="justify-content:center;">
+    <button class="bp" onclick="typeof sendPrompt!=='undefined'&&sendPrompt('Give me a step-by-step plan to build the Vyrnex MVP parser in Node.js with regex-based threat classification')">Build the parser ↗</button>
+    <button class="bs" onclick="typeof sendPrompt!=='undefined'&&sendPrompt('Design the Vyrnex threat intelligence database schema for registry key classification')">Design the DB ↗</button>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="fl"><em>V</em>yrnex</div>
+  <div class="fc">optimization intelligence lab · zero-persistence · stateless · real-time</div>
+</div>
+
+<script>
+'use strict';
+// ── HELPERS ──
+function sTo(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'});}
+function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function ts(){return new Date().toTimeString().slice(0,8);}
+
+// ── MOBILE NAV ──
+function closeNav(){document.getElementById('nav-mobile').classList.remove('open');}
+document.getElementById('nav-ham').addEventListener('click',()=>{
+  document.getElementById('nav-mobile').classList.toggle('open');
+});
+
+// ── COPY SNIPPET URL ──
+function copySnippetUrl(){
+  const id=document.getElementById('snippet-id').textContent;
+  const url=`https://vyrnex.dev/s/${id}`;
+  navigator.clipboard.writeText(url).catch(()=>{});
+  const btn=document.getElementById('copy-url-btn');
+  btn.textContent='Copied!';btn.classList.add('copied');
+  setTimeout(()=>{btn.textContent='Copy URL';btn.classList.remove('copied');},1800);
+}
+
+// ── EXPORT REPORT ──
+function exportReport(){
+  const input=document.getElementById('live-input').value;
+  if(!input.trim()){alert('Paste a config first.');return;}
+  const parsed=parseConfig(input);
+  const lines=[];
+  lines.push('VYRNEX ANALYSIS REPORT');
+  lines.push('Generated: '+new Date().toISOString());
+  lines.push('Format: '+FORMAT_LABEL[parsed.fmt]);
+  lines.push('');
+  lines.push(`SCORES: Security ${parsed.secScore}/10 · Stability ${parsed.stabScore}/10 · FPS ${parsed.fpsScore}/10 · Placebo ${parsed.placeboPct}%`);
+  lines.push('');
+  lines.push(`COUNTS: Critical ${parsed.counts.critical} · Unsafe ${parsed.counts.unsafe} · Deprecated ${parsed.counts.deprecated} · Placebo ${parsed.counts.placebo} · Safe ${parsed.counts.safe}`);
+  lines.push('');
+  lines.push('PER-LINE ANALYSIS:');
+  parsed.results.forEach(r=>{
+    if(r.type==='threat')lines.push(`  [${r.threat.tag.padEnd(10)}] ${r.keyName||r.line.trim().slice(0,50)} — ${r.threat.description.slice(0,80)}`);
+    else if(r.type==='known'&&r.keyName)lines.push(`  [UNKNOWN   ] ${r.keyName}`);
+  });
+  const blob=new Blob([lines.join('\n')],{type:'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='vyrnex-report.txt';a.click();
+}
+
+// ── SCROLL REVEAL ──
+const ro=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');ro.unobserve(e.target);}});},{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+// ── METRICS COUNTER ──
+function animMet(id,target,dur){
+  const el=document.getElementById(id);let s=null;
+  (function step(t){if(!s)s=t;const p=Math.min((t-s)/dur,1);const e=1-Math.pow(1-p,3);
+   el.textContent=Math.round(e*target).toLocaleString();if(p<1)requestAnimationFrame(step);})(performance.now());
+}
+setTimeout(()=>{animMet('m1',48391,2000);animMet('m2',18642,1600);animMet('m3',913822,2400);animMet('m4',2691,1400);},300);
+
+// ── LIVE TICKER ──
+const TICK_EVENTS=[
+  {tag:'CRITICAL',cls:'lt-warn',txt:'DisableAntiVirus detected — session ax3f1c'},
+  {tag:'DESTROYED',cls:'lt-ok',txt:'Snippet kx7m2 burned — 0 traces remain'},
+  {tag:'DEPRECATED',cls:'lt-info',txt:'NetworkThrottlingIndex — removed Win10 19H1'},
+  {tag:'SESSION',cls:'lt-ok',txt:'Transient session initialized — no persistence'},
+  {tag:'PLACEBO',cls:'lt-warn',txt:'SystemResponsiveness=0 — 0% measured impact'},
+  {tag:'SYNC',cls:'lt-info',txt:'Threat signatures updated — 18,642 entries'},
+  {tag:'BLOCKED',cls:'lt-warn',txt:'DisableWindowsDefender — payload intercepted'},
+  {tag:'EXPIRED',cls:'lt-ok',txt:'TTL elapsed — snippet pq9n4 overwritten (3x)'},
+  {tag:'CRITICAL',cls:'lt-warn',txt:'SfcDisable detected — file protection off'},
+  {tag:'ANALYSIS',cls:'lt-info',txt:'Config scored — Security 3/10 · Placebo 91%'},
+  {tag:'PLACEBO',cls:'lt-warn',txt:'fps_max 300 in .cfg — driver-enforced cap, no gain'},
+  {tag:'DEPRECATED',cls:'lt-info',txt:'mat_queue_mode 2 — Source engine flag, TF2 only'},
+  {tag:'SESSION',cls:'lt-ok',txt:'Config analyzed — 9 keys, 6 flagged'},
+  {tag:'DESTROYED',cls:'lt-ok',txt:'Memory allocation overwritten — unrecoverable'},
+];
+(function(){
+  const ti=document.getElementById('ticker-inner');
+  const all=[...TICK_EVENTS,...TICK_EVENTS];
+  all.forEach(e=>{
+    const d=document.createElement('div');d.className='lt-item';
+    d.innerHTML=`<span class="lt-tag ${e.cls}">${e.tag}</span>${escH(e.txt)}`;
+    ti.appendChild(d);
+  });
+})();
+
+// ═══════════════════════════════════════════════════════════════
+// THREAT INTELLIGENCE DATABASE — JSON-style structured entries
+// Categories: registry (.reg), cfg (.cfg), ini (.ini)
+// ═══════════════════════════════════════════════════════════════
+const THREAT_DB = {
+  // ── .REG — CRITICAL SECURITY ──────────────────────────────
+  "DisableAntiSpyware":{
+    regex:/DisableAntiSpy(ware)?/i, format:'reg',
+    risk:"critical", category:"security", severity:10, tag:"DANGEROUS",
+    sevClass:"at-d", sevColor:"var(--red)", placebo:false, danger:true,
+    description:"Disables Windows Defender spyware scanning hooks. Removes real-time protection against spyware and adware injection.",
+    plain:"Turns off Windows Defender's spyware scanning. Your PC is exposed to spyware — no FPS gain at all.",
+    fps_claim:"+40 FPS", fps_real:"+0 FPS",
+    side_effects:["Real-time spyware protection disabled","Adware injection undetected"],
+    sec_impact:3, stab_impact:0, fps_score:0, placebo_prob:0,
+  },
+  "DisableAntiVirus":{
+    regex:/DisableAntiVirus/i, format:'reg',
+    risk:"critical", category:"security", severity:10, tag:"DANGEROUS",
+    sevClass:"at-d", sevColor:"var(--red)", placebo:false, danger:true,
+    description:"Fully removes Windows Defender AV engine from the active protection stack via registry policy. All executable scanning terminated.",
+    plain:"This disables your entire antivirus. Your computer is open to every virus and malware — zero gaming benefit.",
+    fps_claim:"+35 FPS", fps_real:"+0 FPS",
+    side_effects:["Antivirus fully disabled","All malware scanning stopped"],
+    sec_impact:4, stab_impact:0, fps_score:0, placebo_prob:0,
+  },
+  "DisableWindowsDefender":{
+    regex:/DisableWindowsDefender/i, format:'reg',
+    risk:"critical", category:"security", severity:10, tag:"DANGEROUS",
+    sevClass:"at-d", sevColor:"var(--red)", placebo:false, danger:true,
+    description:"Terminates all Windows Defender services via registry policy override. Bypasses Group Policy enforcement on all Windows editions.",
+    plain:"Completely disables Windows security. No gaming gain — just a fully unprotected system.",
+    fps_claim:"+30 FPS", fps_real:"+0 to +2 FPS",
+    side_effects:["Full Windows Defender shutdown","Ransomware protection removed"],
+    sec_impact:4, stab_impact:0, fps_score:1, placebo_prob:0,
+  },
+  "DisableRealtimeMonitoring":{
+    regex:/DisableRealtimeMonitoring/i, format:'reg',
+    risk:"critical", category:"security", severity:9, tag:"DANGEROUS",
+    sevClass:"at-d", sevColor:"var(--red)", placebo:false, danger:true,
+    description:"Disables Defender's real-time file system monitoring filter driver. Executables can run unchecked with no scanning.",
+    plain:"Disables live virus scanning. Any file you download or run skips all security checks.",
+    fps_claim:"+25 FPS", fps_real:"+0 to +1 FPS",
+    side_effects:["Real-time file scanning off","Drive-by downloads undetected"],
+    sec_impact:3, stab_impact:0, fps_score:1, placebo_prob:0,
+  },
+  "DisableBehaviorMonitoring":{
+    regex:/DisableBehaviorMonitoring/i, format:'reg',
+    risk:"critical", category:"security", severity:9, tag:"DANGEROUS",
+    sevClass:"at-d", sevColor:"var(--red)", placebo:false, danger:true,
+    description:"Removes Defender's behavioral analysis engine. Fileless malware and zero-day exploits go completely undetected.",
+    plain:"Turns off detection of suspicious program behavior. Fileless malware runs freely — major security hole.",
+    fps_claim:"+20 FPS", fps_real:"+0 FPS",
+    side_effects:["Fileless malware detection off","Zero-day exploit detection removed"],
+    sec_impact:3, stab_impact:0, fps_score:0, placebo_prob:0,
+  },
+  "SfcDisable":{
+    regex:/SfcDisable/i, format:'reg',
+    risk:"critical", category:"stability", severity:9, tag:"DANGEROUS",
+    sevClass:"at-d", sevColor:"var(--red)", placebo:false, danger:true,
+    description:"Disables System File Checker (WFP) protection. Corrupted or replaced system files cannot be auto-repaired. Requires DISM to restore.",
+    plain:"Turns off the tool that protects Windows system files from corruption. Can cause permanent damage — no FPS gain.",
+    fps_claim:"+20 FPS", fps_real:"+0 FPS",
+    side_effects:["System file protection disabled","BSOD risk significantly elevated"],
+    sec_impact:3, stab_impact:2, fps_score:0, placebo_prob:0,
+  },
+  // ── .REG — UNSTABLE ──────────────────────────────────────
+  "PagedPoolSize":{
+    regex:/PagedPoolSize|NonPagedPoolSize/i, format:'reg',
+    risk:"high", category:"stability", severity:7, tag:"UNSTABLE",
+    sevClass:"at-d", sevColor:"var(--red)", placebo:false, danger:true,
+    description:"Manually capping kernel pool sizes can cause pool exhaustion under load. Modern Windows manages these dynamically — overriding causes instability.",
+    plain:"Forces Windows memory management into manual mode. Can cause BSODs on modern systems under game load.",
+    fps_claim:"+15 FPS", fps_real:"+0 to +1 FPS",
+    side_effects:["BSOD risk under memory pressure","Kernel pool exhaustion possible"],
+    sec_impact:0, stab_impact:2, fps_score:1, placebo_prob:20,
+  },
+  // ── .REG — DEPRECATED ────────────────────────────────────
+  "NetworkThrottlingIndex":{
+    regex:/NetworkThrottlingIndex/i, format:'reg',
+    risk:"medium", category:"network", severity:4, tag:"DEPRECATED",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:true, danger:false,
+    description:"Registry key removed from Windows 10 network scheduler in build 19H1 (May 2019). No kernel code path reads this value on any supported OS.",
+    plain:"This tweak was removed from Windows years ago. It does absolutely nothing on any modern system.",
+    fps_claim:"+15 FPS", fps_real:"+0 FPS",
+    side_effects:["Key silently ignored by scheduler","No effect on any Windows 10/11 build"],
+    sec_impact:0, stab_impact:0, fps_score:0, placebo_prob:100,
+  },
+  "DisableDynamicTick":{
+    regex:/DisableDynamicTick/i, format:'reg',
+    risk:"low", category:"timer", severity:3, tag:"MARGINAL",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:false, danger:false,
+    description:"Forces constant timer interrupt frequency. Marginal latency benefit on older CPUs. Irrelevant on modern CPUs using TSC (12th-gen Intel, Ryzen 5000+).",
+    plain:"Very old trick. On modern CPUs this does nothing useful — and slightly increases idle power usage.",
+    fps_claim:"+8 FPS", fps_real:"+0 to +1 FPS",
+    side_effects:["Slightly higher idle CPU usage","No benefit on 12th-gen Intel / Ryzen 5000+"],
+    sec_impact:0, stab_impact:0, fps_score:1, placebo_prob:70,
+  },
+  "useplatformclock":{
+    regex:/useplatformclock/i, format:'reg',
+    risk:"low", category:"timer", severity:2, tag:"DEPRECATED",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:true, danger:false,
+    description:"BCDEdit timer flag ignored by Windows 11 kernel. TSC is now the default high-resolution clock source — this override has no effect.",
+    plain:"Windows 11 ignores this entirely. The timer is already as accurate as the hardware allows.",
+    fps_claim:"+10 FPS", fps_real:"+0 FPS",
+    side_effects:["Silently ignored on Windows 11"],
+    sec_impact:0, stab_impact:0, fps_score:0, placebo_prob:100,
+  },
+  "tscsyncpolicy":{
+    regex:/tscsyncpolicy/i, format:'reg',
+    risk:"low", category:"timer", severity:3, tag:"DEPRECATED",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:true, danger:false,
+    description:"TSC synchronization policy BCDEdit flag. Overriding on multi-CCX AMD CPUs (Ryzen 3000/5000 with multiple chiplets) can break hypervisor timekeeping and cause frame pacing variance.",
+    plain:"Changing this can make frame timing worse on Ryzen CPUs. Leave at default.",
+    fps_claim:"+5 FPS", fps_real:"-1 to +0 FPS",
+    side_effects:["Frame pacing worse on multi-CCX Ryzen","Hypervisor timing errors possible"],
+    sec_impact:0, stab_impact:1, fps_score:0, placebo_prob:90,
+  },
+  // ── .REG — PLACEBO ───────────────────────────────────────
+  "SystemResponsiveness":{
+    regex:/SystemResponsiveness/i, format:'reg',
+    risk:"low", category:"scheduler", severity:2, tag:"PLACEBO",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:true, danger:false,
+    description:"Hint to the Windows multimedia scheduler. Setting to 0 is claimed to prioritize games, but controlled benchmarks across 200+ configs show <1 FPS delta at 99th percentile.",
+    plain:"One of the most circulated gaming tweaks — and one of the least effective. Benchmarks show no real difference.",
+    fps_claim:"+10 FPS", fps_real:"+0 FPS",
+    side_effects:["Audio/multimedia scheduling may shift","No CPU priority change for game threads"],
+    sec_impact:0, stab_impact:0, fps_score:0, placebo_prob:97,
+  },
+  "GpuPriority":{
+    regex:/GpuPriority|GPU Priority/i, format:'reg',
+    risk:"low", category:"gpu", severity:2, tag:"PLACEBO",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:true, danger:false,
+    description:"GPU thread priority hint in the kernel graphics scheduler. Ignored by WDDM 3.0+. Modern Vulkan and DirectX 12 drivers manage their own scheduling independently.",
+    plain:"Modern GPU drivers don't listen to this setting. Appears in almost every FPS pack but measures zero effect.",
+    fps_claim:"+8 FPS", fps_real:"+0 FPS",
+    side_effects:["Ignored by WDDM 3.0+ / DX12 / Vulkan drivers"],
+    sec_impact:0, stab_impact:0, fps_score:0, placebo_prob:99,
+  },
+  "LargeSystemCache":{
+    regex:/LargeSystemCache/i, format:'reg',
+    risk:"low", category:"memory", severity:3, tag:"PLACEBO",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:true, danger:false,
+    description:"Shifts Windows from workstation to server memory management mode. Counter-productive on gaming systems — deprioritizes foreground app RAM allocation.",
+    plain:"Puts Windows into 'server mode' for memory — which actually makes gaming performance worse on consumer hardware.",
+    fps_claim:"+12 FPS", fps_real:"+0 to -2 FPS",
+    side_effects:["Reduces foreground app RAM priority","Counter-productive on consumer gaming hardware"],
+    sec_impact:0, stab_impact:0, fps_score:0, placebo_prob:98,
+  },
+  "SvcHostSplit":{
+    regex:/SvcHostSplitThreshold|SvcHostSplit/i, format:'reg',
+    risk:"low", category:"memory", severity:2, tag:"MARGINAL",
+    sevClass:"at-m", sevColor:"var(--ac2)", placebo:true, danger:false,
+    description:"Adjusts the RAM threshold at which svchost.exe services are split into separate processes. Only meaningful on systems under ~4GB RAM.",
+    plain:"Only helps on very old PCs with very little RAM. On any modern gaming system, this changes nothing.",
+    fps_claim:"+5 FPS", fps_real:"+0 to +1 FPS",
+    side_effects:["Higher background process count on 16GB+ RAM"],
+    sec_impact:0, stab_impact:0, fps_score:0, placebo_prob:85,
+  },
+  "HungAppTimeout":{
+    regex:/HungAppTimeout/i, format:'reg',
+    risk:"low", category:"scheduler", severity:1, tag:"PLACEBO",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:true, danger:false,
+    description:"Adjusts how long Windows waits before labeling an unresponsive window as 'not responding'. Has zero relationship to game frame scheduling or GPU latency.",
+    plain:"Only changes how quickly Windows shows 'not responding'. Has no effect on gaming performance whatsoever.",
+    fps_claim:"+3 FPS", fps_real:"+0 FPS",
+    side_effects:["Cosmetic behavior change only"],
+    sec_impact:0, stab_impact:0, fps_score:0, placebo_prob:100,
+  },
+  "ClearPageFileAtShutdown":{
+    regex:/ClearPageFileAtShutdown/i, format:'reg',
+    risk:"low", category:"memory", severity:2, tag:"MARGINAL",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:true, danger:false,
+    description:"Overwrites the pagefile on every shutdown. Adds 20-45s to shutdown time. Security benefit is negligible on BitLocker-encrypted drives.",
+    plain:"Slows your PC shutdown by up to 45 seconds for virtually no benefit. Irrelevant with modern disk encryption.",
+    fps_claim:"+0 FPS", fps_real:"+0 FPS",
+    side_effects:["20-45s added to every shutdown","No performance benefit"],
+    sec_impact:0, stab_impact:0, fps_score:0, placebo_prob:95,
+  },
+  // ── .REG — SAFE ──────────────────────────────────────────
+  "Win32PrioritySeparation":{
+    regex:/Win32PrioritySeparation/i, format:'reg',
+    risk:"safe", category:"scheduler", severity:0, tag:"SAFE",
+    sevClass:"at-s", sevColor:"var(--grn)", placebo:false, danger:false,
+    description:"Foreground process CPU priority boost. Well-documented kernel scheduling parameter. Value 0x26 (38) is the standard gaming optimization. Accepted range: 0x00–0x3A.",
+    plain:"Legitimate and well-tested tweak. Tells Windows to give slightly more CPU time to the active foreground app.",
+    fps_claim:"+3 FPS", fps_real:"+1 to +2 FPS",
+    side_effects:["Slightly reduced background process bandwidth"],
+    sec_impact:0, stab_impact:0, fps_score:2, placebo_prob:5,
+  },
+  "AllowGameDVR":{
+    regex:/GameDVR_Enabled|AllowGameDVR|AppCaptureEnabled/i, format:'reg',
+    risk:"safe", category:"overlay", severity:0, tag:"SAFE",
+    sevClass:"at-s", sevColor:"var(--grn)", placebo:false, danger:false,
+    description:"Disables Xbox Game Bar DVR background recording. Legitimate optimization — removes a capture process contributing 5–15ms to frame scheduling overhead.",
+    plain:"Turning off Xbox Game Bar recording is a genuine and safe optimization. Measurable, low-risk improvement.",
+    fps_claim:"+5 FPS", fps_real:"+2 to +5 FPS",
+    side_effects:["Xbox Game Bar overlay disabled"],
+    sec_impact:0, stab_impact:0, fps_score:4, placebo_prob:5,
+  },
+  "HwSchMode":{
+    regex:/HwSchMode|HardwareAcceleratedGPUScheduling/i, format:'reg',
+    risk:"safe", category:"gpu", severity:0, tag:"SAFE",
+    sevClass:"at-s", sevColor:"var(--grn)", placebo:false, danger:false,
+    description:"Hardware-Accelerated GPU Scheduling (HAGS). Moves GPU scheduling from CPU to GPU hardware. Genuine benefit on RDNA2+ / Ampere+ GPUs via reduced scheduling latency.",
+    plain:"Legitimate GPU scheduling feature. Helps on newer GPUs (RTX 3000+ or RX 6000+) by offloading work to the GPU itself.",
+    fps_claim:"+10 FPS", fps_real:"+1 to +8 FPS",
+    side_effects:["Requires WDDM 2.7+ and a supported GPU"],
+    sec_impact:0, stab_impact:0, fps_score:5, placebo_prob:15,
+  },
+  "PowerThrottling":{
+    regex:/PowerThrottlingOff|PowerThrottling/i, format:'reg',
+    risk:"safe", category:"power", severity:0, tag:"SAFE",
+    sevClass:"at-s", sevColor:"var(--grn)", placebo:false, danger:false,
+    description:"Disables EcoQoS CPU throttling for background processes. Effective on laptop or hybrid systems. No effect if a performance power plan is already active.",
+    plain:"Reasonable optimization — stops Windows from throttling background CPU usage. Safe to apply.",
+    fps_claim:"+5 FPS", fps_real:"+0 to +3 FPS",
+    side_effects:["Slightly higher idle power draw on laptops"],
+    sec_impact:0, stab_impact:0, fps_score:2, placebo_prob:25,
+  },
+  // ── .CFG — SOURCE ENGINE / CS2 / APEX ────────────────────
+  "fps_max":{
+    regex:/fps_max\s*[\s=]\s*\d+/i, format:'cfg',
+    risk:"safe", category:"framerate", severity:0, tag:"SETTING",
+    sevClass:"at-i", sevColor:"var(--blu)", placebo:false, danger:false,
+    description:"Source engine / CS2 console command capping frame rate. Legitimate setting — useful for reducing input lag on 240Hz+ monitors by keeping FPS stable above refresh rate.",
+    plain:"Frame cap command. Setting this above your monitor's refresh rate is a standard technique. Not a tweak — just configuration.",
+    fps_claim:"cap", fps_real:"depends on value",
+    side_effects:["Input lag may increase if set too low"],
+    sec_impact:0, stab_impact:0, fps_score:3, placebo_prob:10,
+  },
+  "fps_max_menu":{
+    regex:/fps_max_menu\s*[\s=]\s*\d+/i, format:'cfg',
+    risk:"safe", category:"framerate", severity:0, tag:"SETTING",
+    sevClass:"at-i", sevColor:"var(--blu)", placebo:false, danger:false,
+    description:"CS2 menu frame cap. Reducing this while in menus is a legitimate power/GPU temperature optimization.",
+    plain:"Caps FPS in the main menu to save GPU temperature between matches. Harmless and sensible.",
+    fps_claim:"none", fps_real:"none",
+    side_effects:["None — menu-only effect"],
+    sec_impact:0, stab_impact:0, fps_score:0, placebo_prob:0,
+  },
+  "cl_interp":{
+    regex:/cl_interp[\s_]*(ratio)?[\s=]/i, format:'cfg',
+    risk:"medium", category:"network", severity:4, tag:"CAUTION",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:false, danger:false,
+    description:"Network interpolation. Setting cl_interp below server tickrate causes snapshot aliasing. Optimal values depend on server tickrate (64-tick: 0.015625 min, 128-tick: 0.0078125).",
+    plain:"Network timing setting — setting this too low for your server type will cause visual glitches and hit registration issues.",
+    fps_claim:"better reg", fps_real:"depends on server tickrate",
+    side_effects:["Visual snapshot aliasing if set too low","Hit registration errors on 64-tick servers"],
+    sec_impact:0, stab_impact:1, fps_score:0, placebo_prob:50,
+  },
+  "mat_queue_mode":{
+    regex:/mat_queue_mode\s*[\s=]/i, format:'cfg',
+    risk:"low", category:"rendering", severity:3, tag:"DEPRECATED",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:true, danger:false,
+    description:"Source Engine 1 render queue mode. Deprecated in CS:GO since 2020, does not exist in CS2. Applying in CS2 configs has no effect.",
+    plain:"This is an old CS:GO command. It doesn't exist in CS2 and never did anything in CS:GO after 2020 patches.",
+    fps_claim:"+30 FPS", fps_real:"+0 FPS",
+    side_effects:["Silently ignored in CS2"],
+    sec_impact:0, stab_impact:0, fps_score:0, placebo_prob:100,
+  },
+  "r_drawtracers_firstperson":{
+    regex:/r_drawtracers_firstperson\s*[\s=]/i, format:'cfg',
+    risk:"safe", category:"visual", severity:0, tag:"SETTING",
+    sevClass:"at-s", sevColor:"var(--grn)", placebo:false, danger:false,
+    description:"Disables first-person bullet tracer rendering. Legitimate micro-optimization — removes a visual pass from the render pipeline.",
+    plain:"Turns off bullet tracers in first-person view. Small but real render optimization. Common competitive setting.",
+    fps_claim:"+3 FPS", fps_real:"+0 to +2 FPS",
+    side_effects:["Bullet tracers no longer visible in first person"],
+    sec_impact:0, stab_impact:0, fps_score:1, placebo_prob:20,
+  },
+  "m_rawinput":{
+    regex:/m_rawinput\s*[\s=]/i, format:'cfg',
+    risk:"safe", category:"input", severity:0, tag:"SAFE",
+    sevClass:"at-s", sevColor:"var(--grn)", placebo:false, danger:false,
+    description:"Enables raw mouse input, bypassing Windows mouse acceleration and smoothing. Legitimate and well-established competitive optimization.",
+    plain:"Bypasses Windows mouse processing for direct input. Standard and highly recommended for competitive play.",
+    fps_claim:"none", fps_real:"lower input latency",
+    side_effects:["Windows mouse acceleration bypassed"],
+    sec_impact:0, stab_impact:0, fps_score:3, placebo_prob:0,
+  },
+  // ── .INI — GAME SETTINGS ─────────────────────────────────
+  "bUseBackgroundLoadingFromFileCache":{
+    regex:/bUseBackgroundLoadingFromFileCache\s*=/i, format:'ini',
+    risk:"safe", category:"loading", severity:0, tag:"SETTING",
+    sevClass:"at-i", sevColor:"var(--blu)", placebo:false, danger:false,
+    description:"Unreal Engine background file cache loading flag. Enabling this reduces stutter during asset streaming at the cost of slightly higher RAM usage.",
+    plain:"Lets the game load assets in the background during gameplay. Reduces stutter, uses slightly more RAM.",
+    fps_claim:"+5 FPS", fps_real:"reduced stutter",
+    side_effects:["Slightly higher RAM usage during streaming"],
+    sec_impact:0, stab_impact:0, fps_score:2, placebo_prob:20,
+  },
+  "bSmoothFrameRate":{
+    regex:/bSmoothFrameRate\s*=/i, format:'ini',
+    risk:"low", category:"framerate", severity:3, tag:"CAUTION",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:false, danger:false,
+    description:"Unreal Engine frame rate smoothing. Enabling this causes the engine to artificially cap FPS to an average, introducing frametime variance. Competitive players should disable this.",
+    plain:"Frame smoothing that actually makes your FPS inconsistent. Most competitive players disable this in .ini files.",
+    fps_claim:"+0 FPS", fps_real:"inconsistent frametimes",
+    side_effects:["Artificial FPS cap introduces frametime variance","Higher perceived input lag"],
+    sec_impact:0, stab_impact:1, fps_score:0, placebo_prob:30,
+  },
+  "PoolSize":{
+    regex:/PoolSize\s*=\s*\d+/i, format:'ini',
+    risk:"low", category:"memory", severity:3, tag:"CAUTION",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:false, danger:false,
+    description:"Texture pool size override (common in Unreal Engine games). Setting below VRAM capacity causes frequent texture eviction and stuttering. Setting above VRAM has no effect.",
+    plain:"Texture memory setting. Setting this wrong (too low) causes constant texture pop-in and stutter in game.",
+    fps_claim:"+15 FPS", fps_real:"+0 to -10 FPS",
+    side_effects:["Texture pop-in if set below GPU VRAM","Potential stutter on asset loads"],
+    sec_impact:0, stab_impact:1, fps_score:1, placebo_prob:40,
+  },
+
+  // ── .REG — more dangerous ────────────────────────────────────
+  "DisableIOAVProtection":{
+    regex:/DisableIOAVProtection/i, format:'reg',
+    risk:"critical", category:"security", severity:9, tag:"DANGEROUS",
+    sevClass:"at-d", sevColor:"var(--red)", placebo:false, danger:true,
+    description:"Disables Defender's scanning of downloaded files and attachments. Malicious email attachments and browser downloads run without any inspection.",
+    plain:"Turns off scanning of downloaded files. Malware from email or browsers runs unchecked.",
+    fps_claim:"+15 FPS", fps_real:"+0 FPS",
+    side_effects:["Downloaded file scanning disabled","Email attachment scanning off"],
+    sec_impact:3, stab_impact:0, fps_score:0, placebo_prob:0,
+  },
+  "DisableScriptScanning":{
+    regex:/DisableScriptScanning/i, format:'reg',
+    risk:"critical", category:"security", severity:8, tag:"DANGEROUS",
+    sevClass:"at-d", sevColor:"var(--red)", placebo:false, danger:true,
+    description:"Disables PowerShell and script engine monitoring. Ransomware delivered via obfuscated PowerShell scripts bypasses detection entirely.",
+    plain:"Turns off detection of malicious scripts. Ransomware delivered via PowerShell runs freely.",
+    fps_claim:"+10 FPS", fps_real:"+0 FPS",
+    side_effects:["PowerShell malware undetected","Script-based ransomware unblocked"],
+    sec_impact:3, stab_impact:0, fps_score:0, placebo_prob:0,
+  },
+  "PerfOptions":{
+    regex:/PerfOptions.*CpuPriorityClass|CpuPriorityClass/i, format:'reg',
+    risk:"medium", category:"scheduler", severity:4, tag:"CAUTION",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:false, danger:false,
+    description:"Manually overriding CPU priority class for processes via PerfOptions. Can cause priority inversion and audio glitches if applied incorrectly to system processes.",
+    plain:"Forcing CPU priority on system processes can cause audio stutters and system instability.",
+    fps_claim:"+8 FPS", fps_real:"+0 to +1 FPS",
+    side_effects:["Priority inversion possible","Audio glitches on system processes"],
+    sec_impact:0, stab_impact:1, fps_score:1, placebo_prob:45,
+  },
+  "DisableSuperfetch":{
+    regex:/DisableSuperfetch|SysMain.*Start/i, format:'reg',
+    risk:"low", category:"memory", severity:2, tag:"MARGINAL",
+    sevClass:"at-m", sevColor:"var(--ac2)", placebo:false, danger:false,
+    description:"Disables the SysMain (Superfetch) service. On HDDs this provides real load-time improvement. On NVMe SSDs the service already auto-disables — no benefit.",
+    plain:"Useful on old HDDs — does nothing on NVMe SSDs. Most modern gaming PCs already have this disabled automatically.",
+    fps_claim:"+5 FPS", fps_real:"+0 to +2 FPS (HDD only)",
+    side_effects:["Game load times unchanged on SSD"],
+    sec_impact:0, stab_impact:0, fps_score:1, placebo_prob:60,
+  },
+  // ── .REG — scheduler/timer placebo ───────────────────────────
+  "TimerResolution":{
+    regex:/GlobalTimerResolutionRequests|NtSetTimerResolution/i, format:'reg',
+    risk:"low", category:"timer", severity:3, tag:"DEPRECATED",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:true, danger:false,
+    description:"Global timer resolution registry flag. Windows 11 22H2+ enforces per-process timer resolution — a global registry override has no effect on other processes' scheduling precision.",
+    plain:"Windows 11 ignores this global setting. Timer resolution is now per-process and cannot be globally forced.",
+    fps_claim:"+12 FPS", fps_real:"+0 FPS",
+    side_effects:["Ignored on Windows 11 22H2+"],
+    sec_impact:0, stab_impact:0, fps_score:0, placebo_prob:95,
+  },
+  "IRQ8Period":{
+    regex:/IRQ8Period|RTC.*Period/i, format:'reg',
+    risk:"low", category:"timer", severity:2, tag:"PLACEBO",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:true, danger:false,
+    description:"Legacy RTC (Real-Time Clock) interrupt period override. Modern ACPI-based timer infrastructure ignores this on any UEFI system built after 2012.",
+    plain:"Controls an obsolete timer on hardware that no longer exists in modern PCs. Complete placebo.",
+    fps_claim:"+8 FPS", fps_real:"+0 FPS",
+    side_effects:["Ignored on all UEFI systems"],
+    sec_impact:0, stab_impact:0, fps_score:0, placebo_prob:100,
+  },
+  // ── .CFG — more CS2/Source/game entries ───────────────────────
+  "rate":{
+    regex:/^rate\s+\d+/im, format:'cfg',
+    risk:"safe", category:"network", severity:0, tag:"SETTING",
+    sevClass:"at-i", sevColor:"var(--blu)", placebo:false, danger:false,
+    description:"CS2/Source engine network rate setting. Sets maximum bytes/sec the client can receive from the server. Should match your actual connection capacity.",
+    plain:"Sets how much network data your client receives per second. Setting it correctly reduces packet loss.",
+    fps_claim:"none", fps_real:"better hit registration on correct value",
+    side_effects:["Too high: packet loss on slow connections","Too low: choppy player movement"],
+    sec_impact:0, stab_impact:0, fps_score:1, placebo_prob:5,
+  },
+  "cl_cmdrate":{
+    regex:/cl_cmdrate\s+\d+/i, format:'cfg',
+    risk:"low", category:"network", severity:2, tag:"CAUTION",
+    sevClass:"at-w", sevColor:"var(--yel)", placebo:false, danger:false,
+    description:"Client command send rate to server. Setting above server tickrate wastes bandwidth with no benefit. Setting below causes command bunching and noticeable input lag.",
+    plain:"How often your client sends input to the server. Should match the server tickrate — not higher, not lower.",
+    fps_claim:"better reg", fps_real:"input lag if mismatched",
+    side_effects:["Input lag if below server tickrate","Bandwidth waste if above tickrate"],
+    sec_impact:0, stab_impact:1, fps_score:0, placebo_prob:30,
+  },
+  "r_dynamic_lighting":{
+    regex:/r_dynamic_lighting\s*[\s=]/i, format:'cfg',
+    risk:"safe", category:"rendering", severity:0, tag:"SETTING",
+    sevClass:"at-s", sevColor:"var(--grn)", placebo:false, danger:false,
+    description:"Disables dynamic light sources in Source engine games. Real measurable FPS gain, especially in cluttered scenes with many light entities.",
+    plain:"Turns off dynamic lighting. Genuine and significant FPS improvement in games using Source engine.",
+    fps_claim:"+15 FPS", fps_real:"+5 to +20 FPS",
+    side_effects:["Muzzle flash / explosion lighting removed","Visual quality reduction in dark areas"],
+    sec_impact:0, stab_impact:0, fps_score:6, placebo_prob:5,
+  },
+  // ── .INI — Unreal Engine / game ini entries ────────────────────
+  "bAllowHighQualityLightMaps":{
+    regex:/bAllowHighQuality(LightMaps|Lightmaps)/i, format:'ini',
+    risk:"safe", category:"rendering", severity:0, tag:"SETTING",
+    sevClass:"at-i", sevColor:"var(--blu)", placebo:false, danger:false,
+    description:"Unreal Engine lightmap quality toggle. Disabling reduces VRAM usage and increases fill-rate on lower-end GPUs. Real measurable improvement on GTX 1000 / RX 500 series and below.",
+    plain:"Reduces lightmap quality. Real FPS improvement on older GPUs, minimal change on modern hardware.",
+    fps_claim:"+10 FPS", fps_real:"+2 to +10 FPS (GPU-dependent)",
+    side_effects:["Slightly flatter lighting in dark areas"],
+    sec_impact:0, stab_impact:0, fps_score:3, placebo_prob:20,
+  },
+  "r.Shadow.MaxResolution":{
+    regex:/r\.Shadow\.MaxResolution\s*=/i, format:'ini',
+    risk:"safe", category:"rendering", severity:0, tag:"SETTING",
+    sevClass:"at-i", sevColor:"var(--blu)", placebo:false, danger:false,
+    description:"Unreal Engine shadow atlas resolution cap. Values above 2048 on mid-range GPUs cause significant VRAM pressure. Reducing from 4096 to 1024 is a common competitive FPS tweak.",
+    plain:"Sets the maximum shadow map size. Reducing this is a real and well-known FPS optimization in UE games.",
+    fps_claim:"+20 FPS", fps_real:"+5 to +15 FPS",
+    side_effects:["Shadow quality reduced at distance"],
+    sec_impact:0, stab_impact:0, fps_score:5, placebo_prob:10,
+  },
+  "foliage.DitheredLOD":{
+    regex:/foliage\.DitheredLOD\s*=/i, format:'ini',
+    risk:"safe", category:"rendering", severity:0, tag:"SETTING",
+    sevClass:"at-s", sevColor:"var(--grn)", placebo:false, danger:false,
+    description:"Disables Unreal Engine's dithered LOD transitions on foliage. Eliminates a blending pass on vegetation geometry, providing a real (small) frame time reduction.",
+    plain:"Turns off foliage LOD fade effects. Small but genuine FPS improvement in open-world games with vegetation.",
+    fps_claim:"+5 FPS", fps_real:"+1 to +4 FPS",
+    side_effects:["Foliage LOD transitions pop instead of fade"],
+    sec_impact:0, stab_impact:0, fps_score:2, placebo_prob:15,
+  },
+  "ResolutionSizeX":{
+    regex:/ResolutionSizeX\s*=|ResolutionSizeY\s*=/i, format:'ini',
+    risk:"safe", category:"display", severity:0, tag:"SETTING",
+    sevClass:"at-i", sevColor:"var(--blu)", placebo:false, danger:false,
+    description:"Unreal Engine resolution override. Setting custom resolutions via .ini can bypass in-game resolution limits. Lower resolution directly increases FPS at the cost of visual fidelity.",
+    plain:"Sets game resolution. Reducing this directly increases FPS — straightforward and expected.",
+    fps_claim:"varies", fps_real:"direct, scales with resolution reduction",
+    side_effects:["Reduced visual quality proportional to lower resolution"],
+    sec_impact:0, stab_impact:0, fps_score:4, placebo_prob:0,
+  },
+};
+
+// ── SAMPLE CONFIGS ──────────────────────────────────────────
+const SAMPLES = {
+  fps_pack:{
+    file:'dangerous_fps_pack.reg',
+    content:`Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender]
+"DisableAntiSpyware"=dword:00000001
+"DisableAntiVirus"=dword:00000001
+"DisableRealtimeMonitoring"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WinDefend]
+"DisableWindowsDefender"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl]
+"Win32PrioritySeparation"=dword:00000026
+"SvcHostSplitThresholdInKB"=dword:04000000`,
+  },
+  placebo_pack:{
+    file:'placebo_fps_pack.reg',
+    content:`Windows Registry Editor Version 5.00
+
+; "Guaranteed +100 FPS performance pack"
+
+[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile]
+"SystemResponsiveness"=dword:00000000
+"NetworkThrottlingIndex"=dword:0000000a
+
+[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games]
+"GPU Priority"=dword:00000008
+"Priority"=dword:00000006
+
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management]
+"LargeSystemCache"=dword:00000001
+"ClearPageFileAtShutdown"=dword:00000001
+"HungAppTimeout"=dword:00001000`,
+  },
+  safe_config:{
+    file:'safe_optimization.reg',
+    content:`Windows Registry Editor Version 5.00
+
+; Safe and tested tweaks only
+
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl]
+"Win32PrioritySeparation"=dword:00000026
+
+[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR]
+"AppCaptureEnabled"=dword:00000000
+"AllowGameDVR"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers]
+"HwSchMode"=dword:00000002`,
+  },
+  mixed:{
+    file:'mixed_config.reg',
+    content:`Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender]
+"DisableAntiSpyware"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl]
+"Win32PrioritySeparation"=dword:00000026
+
+[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile]
+"SystemResponsiveness"=dword:00000000
+"NetworkThrottlingIndex"=dword:0000000a
+
+[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR]
+"AllowGameDVR"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WinDefend]
+"SfcDisable"=dword:ffffffff`,
+  },
+  cs2_cfg:{
+    file:'autoexec.cfg',
+    content:`// CS2 autoexec.cfg - "Pro Settings Pack"
+// Claimed: +80 FPS, better hit registration
+
+fps_max 400
+fps_max_menu 60
+m_rawinput 1
+cl_interp 0
+cl_interp_ratio 1
+mat_queue_mode 2
+r_drawtracers_firstperson 0`,
+  },
+  ini_config:{
+    file:'Engine.ini',
+    content:`[SystemSettings]
+bSmoothFrameRate=True
+bUseBackgroundLoadingFromFileCache=True
+PoolSize=3072
+ResolutionSizeX=1920
+ResolutionSizeY=1080`,
+  },
+};
+
+const SAMPLE_BTN_MAP={fps_pack:'sb-fps',placebo_pack:'sb-placebo',safe_config:'sb-safe',mixed:'sb-mixed',cs2_cfg:'sb-cfg',ini_config:'sb-ini'};
+function loadSample(key){
+  document.querySelectorAll('.sample-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(SAMPLE_BTN_MAP[key])?.classList.add('active');
+  const s=SAMPLES[key];if(!s)return;
+  document.getElementById('live-input').value=s.content;
+  document.getElementById('parser-filename').textContent=s.file;
+  document.getElementById('live-input').dispatchEvent(new Event('input'));
+}
+
+// ── FORMAT DETECTOR ───────────────────────────────────────
+function detectFormat(raw){
+  if(/Windows Registry Editor|HKEY_/i.test(raw)) return 'reg';
+  if(/^\s*\[.+\]\s*$/m.test(raw) && /\s*=\s*[^:]+/.test(raw)) return 'ini';
+  if(/^\s*\/\//m.test(raw) || /^\s*\w+\s+[\d"]/m.test(raw)) return 'cfg';
+  if(/\s*=\s*dword:/i.test(raw)) return 'reg';
+  return 'unknown';
+}
+const FORMAT_LABEL={'reg':'.REG','cfg':'.CFG','ini':'.INI','unknown':'?'};
+
+// ── PARSER ENGINE ──────────────────────────────────────────
+function parseConfig(raw){
+  const fmt=detectFormat(raw);
+  const lines=raw.split('\n');
+  const results=[];
+  const counts={critical:0,unsafe:0,deprecated:0,placebo:0,safe:0};
+  let secPenalty=0,stabPenalty=0,fpsTotalScore=0,placeboSum=0,scorable=0;
+  let totalFpsClaim=0,totalFpsReal=0;
+
+  // Build sorted threat list (by severity desc) for fast matching
+  const threats=Object.values(THREAT_DB).sort((a,b)=>b.severity-a.severity);
+
+  lines.forEach(line=>{
+    const trimmed=line.trim();
+    if(!trimmed){results.push({type:'blank'});return;}
+    // comment
+    if(trimmed.startsWith(';')||trimmed.startsWith('//')){results.push({type:'comment',line:trimmed});return;}
+    // section header
+    if(trimmed.startsWith('[')&&trimmed.endsWith(']')&&!trimmed.includes('"')){
+      results.push({type:'struct',line:trimmed});return;
+    }
+    // key=value extraction — handles: "key"=dword:val, key = val, key value
+    const kvReg=/^"?([^"=\n]+?)"?\s*=\s*(.+)$/;
+    const kvCfg=/^(\w[\w.]*)\s+(.+)$/;
+    let keyName='',valRaw='';
+    let m=kvReg.exec(trimmed)||kvCfg.exec(trimmed);
+    if(m){keyName=m[1].trim();valRaw=m[2].trim();}
+    else{keyName=trimmed;}
+
+    // match threat
+    let matched=null;
+    for(const t of threats){if(t.regex.test(trimmed)){matched=t;break;}}
+
+    if(!matched){
+      results.push({type:'known',keyName,valRaw,line:trimmed});
+      fpsTotalScore+=0;scorable++;
+      return;
+    }
+
+    results.push({type:'threat',threat:matched,keyName,valRaw,line:trimmed});
+
+    // counting
+    if(matched.danger&&matched.severity>=9)counts.critical++;
+    else if(matched.danger)counts.unsafe++;
+    else if(matched.placebo&&(matched.tag==='DEPRECATED'||matched.tag==='CAUTION'))counts.deprecated++;
+    else if(matched.placebo)counts.placebo++;
+    else counts.safe++;
+
+    secPenalty+=matched.sec_impact;
+    stabPenalty+=matched.stab_impact;
+    fpsTotalScore+=matched.fps_score;
+    placeboSum+=matched.placebo_prob;
+    scorable++;
+    const cn=parseInt((matched.fps_claim||'0').replace(/[^0-9]/g,''),10)||0;
+    totalFpsClaim+=cn;
+    totalFpsReal+=Math.min(matched.fps_score,cn);
+  });
+
+  const sl=Math.max(1,scorable);
+  const secScore=Math.max(1,Math.min(10,10-secPenalty));
+  const stabScore=Math.max(1,Math.min(10,10-stabPenalty));
+  const fpsScore=Math.max(0,Math.min(10,Math.round(fpsTotalScore/sl*2)));
+  const placeboPct=Math.min(99,Math.round(placeboSum/sl));
+
+  const threatLines=results.filter(r=>r.type==='threat');
+  const worst=threatLines.sort((a,b)=>b.threat.severity-a.threat.severity)[0]||null;
+  const allEffects=[];
+  threatLines.forEach(r=>{(r.threat.side_effects||[]).forEach(e=>{if(!allEffects.includes(e))allEffects.push(e);});});
+
+  return{results,counts,fmt,secScore,stabScore,fpsScore,placeboPct,totalFpsClaim,worst,allEffects,scorable};
+}
+
+// ── RENDER ANALYSIS OUTPUT ────────────────────────────────
+function syntaxToken(line, fmt){
+  // Registry key=value
+  if(fmt==='reg'){
+    // section header
+    if(/^\[/.test(line)){
+      return `<span class="syn-section">${escH(line)}</span>`;
+    }
+    // "Key"=dword:val or "Key"="string"
+    const m=line.match(/^("?)([^"=]+)\1\s*=\s*(.+)$/);
+    if(m){
+      const key=m[2];const val=m[3];
+      const valHtml=val.startsWith('dword:')?`<span class="syn-eq">=</span><span class="syn-val-dword">${escH(val)}</span>`
+        :val.startsWith('"')?`<span class="syn-eq">=</span><span class="syn-val-str">${escH(val)}</span>`
+        :`<span class="syn-eq">=</span><span class="syn-val-num">${escH(val)}</span>`;
+      return `<span class="syn-key">"${escH(key)}"</span>${valHtml}`;
+    }
+  }
+  // CFG: command value
+  if(fmt==='cfg'){
+    const m=line.match(/^([\w.]+)\s+(.+)$/);
+    if(m) return `<span class="syn-key">${escH(m[1])}</span> <span class="syn-val-num">${escH(m[2])}</span>`;
+  }
+  // INI: key=value
+  if(fmt==='ini'){
+    const m=line.match(/^([\w.]+)\s*=\s*(.+)$/);
+    if(m){
+      const val=m[2];
+      const valHtml=/^(true|false|True|False)$/.test(val)?`<span class="syn-val-str">${escH(val)}</span>`
+        :/^\d+$/.test(val)?`<span class="syn-val-num">${escH(val)}</span>`
+        :`<span class="syn-val-str">${escH(val)}</span>`;
+      return `<span class="syn-key">${escH(m[1])}</span><span class="syn-eq">=</span>${valHtml}`;
+    }
+  }
+  return escH(line);
+}
+
+function renderAnalysis(parsed){
+  let html='';
+  parsed.results.forEach((r,i)=>{
+    const delay=`animation-delay:${Math.min(i*18,200)}ms;`;
+    if(r.type==='blank')return;
+    if(r.type==='comment'){
+      html+=`<div class="al-comment" style="${delay}">${escH(r.line)}</div>`;
+      return;
+    }
+    if(r.type==='struct'){
+      html+=`<div class="al-struct" style="${delay}">${escH(r.line)}</div>`;
+      return;
+    }
+    if(r.type==='known'){
+      const syntaxed=syntaxToken(r.line.trim(), parsed.fmt);
+      html+=`<div class="al" style="${delay}"><div class="al-sev" style="background:var(--mu);"></div><span class="altxt">${syntaxed}</span><span class="atag at-i">UNKNOWN</span></div>`;
+      return;
+    }
+    if(r.type==='threat'){
+      const t=r.threat;
+      const syntaxed=syntaxToken(r.line.trim(), parsed.fmt);
+      const rowBg=t.danger?'background:rgba(224,92,92,.035);':t.placebo&&t.severity>=5?'background:rgba(212,168,56,.025);':'';
+      html+=`<div class="al" style="${delay}${rowBg}" title="${escH(t.description)}"><div class="al-sev" style="background:${t.sevColor};"></div><span class="altxt">${syntaxed}</span><span class="atag ${t.sevClass}">${t.tag}</span></div>`;
+    }
+  });
+  return html||'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.68rem;color:var(--mu);">No recognized entries found.</div>';
+}
+
+function scoreColor(v){return v>=7?'var(--grn)':v>=4?'var(--yel)':'var(--red)';}
+function setScore(num,bar,val,max,col){
+  const el=document.getElementById(num);const be=document.getElementById(bar);
+  el.textContent=val+(max?'/'+max:'%');el.style.color=col;
+  be.style.width=(max?(val/max*100):val)+'%';be.style.background=col;
+}
+
+// ── LIVE INPUT HANDLER ────────────────────────────────────
+let parseDebounce=null;
+document.getElementById('live-input').addEventListener('input',function(){
+  clearTimeout(parseDebounce);
+  parseDebounce=setTimeout(()=>runParser(this.value),60);
+});
+
+function runParser(val){
+  if(!val.trim()){resetParser();return;}
+  const parsed=parseConfig(val);
+
+  // format badge + stats
+  document.getElementById('detected-type').textContent=FORMAT_LABEL[parsed.fmt]||'?';
+  const lineCount=val.split('\n').filter(l=>l.trim()).length;
+  document.getElementById('parse-stats').textContent=`${lineCount} lines · ${parsed.scorable} keys`;
+
+  // output
+  const aout=document.getElementById('aout');
+  aout.innerHTML=renderAnalysis(parsed);
+  // flash container if critical found
+  if(parsed.counts.critical>0){aout.classList.remove('det-flash');void aout.offsetWidth;aout.classList.add('det-flash');}
+
+  // scores + bars
+  setScore('sc1','sc1-bar',parsed.secScore,10,scoreColor(parsed.secScore));
+  setScore('sc2','sc2-bar',parsed.stabScore,10,scoreColor(parsed.stabScore));
+  setScore('sc3','sc3-bar',parsed.fpsScore,10,scoreColor(parsed.fpsScore));
+  setScore('sc4','sc4-bar',parsed.placeboPct,null,parsed.placeboPct>50?'var(--red)':parsed.placeboPct>20?'var(--yel)':'var(--grn)');
+
+  // threat detail box
+  const tb=document.getElementById('tbox');
+  if(parsed.worst){
+    const t=parsed.worst.threat;
+    tb.style.display='block';
+    tb.className='tbox '+(t.danger?'tb-c':t.placebo?'tb-w':t.risk==='safe'?'tb-s':'tb-i');
+    const hd=document.getElementById('tb-head');
+    hd.style.color=t.sevColor;hd.textContent=`${t.risk.toUpperCase()} — ${t.tag}: ${parsed.worst.keyName||''}`;
+    document.getElementById('tb-tech').textContent=t.description;
+    document.getElementById('tb-beg').textContent=t.plain;
+  } else tb.style.display='none';
+
+  // perf estimation
+  const simbox=document.getElementById('simbox');
+  const hasBad=(parsed.counts.critical+parsed.counts.unsafe+parsed.counts.placebo+parsed.counts.deprecated)>0;
+  if(hasBad){
+    simbox.style.display='block';
+    const dangerCount=parsed.counts.critical+parsed.counts.unsafe;
+    document.getElementById('sim-claim').textContent=parsed.totalFpsClaim>0?`+${parsed.totalFpsClaim} FPS`:'varies';
+    document.getElementById('sim-real').textContent=dangerCount>0?'+0 to +2 FPS':'+0 to +4 FPS';
+    document.getElementById('sim-reason').textContent=dangerCount>0?'Scheduling analysis — security disabled':'Placebo/deprecated filtering';
+    const efx=document.getElementById('sim-effects');
+    const fx=parsed.allEffects.slice(0,5);
+    efx.innerHTML=fx.map(e=>`<div class="effect-item"><div class="effect-dot"></div>${escH(e)}</div>`).join('');
+  } else simbox.style.display='none';
+
+  // session box
+  const sessbox=document.getElementById('sessbox');
+  const c=parsed.counts;
+  if(c.critical+c.unsafe+c.deprecated+c.placebo+c.safe>0){
+    sessbox.style.display='block';
+    document.getElementById('ss-crit').textContent=c.critical;
+    document.getElementById('ss-unsafe').textContent=c.unsafe;
+    document.getElementById('ss-dep').textContent=c.deprecated;
+    document.getElementById('ss-plac').textContent=c.placebo;
+    document.getElementById('ss-safe').textContent=c.safe;
+  } else sessbox.style.display='none';
+}
+
+function resetParser(){
+  document.getElementById('aout').innerHTML='<div style="font-family:\'IBM Plex Mono\',monospace;font-size:.68rem;color:var(--mu);margin-top:.5rem;">Awaiting input...</div>';
+  document.getElementById('tbox').style.display='none';
+  document.getElementById('simbox').style.display='none';
+  document.getElementById('sessbox').style.display='none';
+  document.getElementById('detected-type').textContent='—';
+  ['sc1','sc2','sc3','sc4'].forEach(id=>{
+    const e=document.getElementById(id);e.textContent='—';e.style.color='var(--mu)';
+    const b=document.getElementById(id+'-bar');b.style.width='0%';b.style.background='var(--mu)';
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
+// TERMINAL ENGINE v2.0 — Vyrnex Infrastructure Shell
+// ═══════════════════════════════════════════════════════════════
+
+// ── STATE ─────────────────────────────────────────────────────
+const TERM_HIST=[];let histIdx=-1;
+let termTheme='default';
+let watchInterval=null;let watchActive=false;
+let monitorInterval=null;
+const THEMES=['default','green','amber','cyber'];let themeIdx=0;
+const termRoot=()=>document.getElementById('terminal-root');
+const out=()=>document.getElementById('term-output');
+const termBody=()=>document.getElementById('term-body');
+
+// ── FAKE FILESYSTEM ──────────────────────────────────────────
+const FS={
+  '/':['etc','var','tmp','opt','proc'],
+  '/etc':['vyrnex.conf','signatures.db','ttl.conf','relay.conf','threat.rules'],
+  '/var':['log','cache','run'],
+  '/var/log':['engine.log','threat.log','session.log','relay.log','wipe.log'],
+  '/var/cache':['sig_cache.bin','parse_cache.tmp'],
+  '/var/run':['engine.pid','relay.pid','ttl.pid'],
+  '/tmp':[],
+  '/opt':['vyrnex','signatures'],
+  '/opt/vyrnex':['bin','lib','conf'],
+  '/opt/signatures':['reg_db.bin','cfg_db.bin','ini_db.bin','placebo_db.bin'],
+  '/proc':['cpuinfo','meminfo','threads','net'],
+};
+const FILE_CONTENT={
+  '/etc/vyrnex.conf':`# Vyrnex Engine Configuration
+engine_version = 2.0.0
+parser_threads = 8
+signature_db   = /opt/signatures
+ttl_default    = 3600
+burn_on_read   = true
+ram_only        = true
+log_level      = WARN
+retention       = zero`,
+  '/etc/ttl.conf':`# TTL Engine Configuration
+default_ttl     = 3600
+min_ttl         = 60
+max_ttl         = 86400
+wipe_passes     = 3
+wipe_pattern    = random+zero+random
+gc_interval     = 1s`,
+  '/var/log/engine.log':`${new Date().toISOString()} [INFO]  Engine v2.0 online
+${new Date().toISOString()} [INFO]  28,642 signatures loaded
+${new Date().toISOString()} [WARN]  Session ax3f1c — CRITICAL threat detected
+${new Date().toISOString()} [INFO]  TTL engine tick — 2,691 active objects
+${new Date().toISOString()} [WARN]  DisableAntiSpyware in session b9x2q
+${new Date().toISOString()} [INFO]  Snippet kx7m2 — destroyed, 0 traces`,
+  '/etc/signatures.db':'[BINARY] Threat signature database — 18,642 entries — AES-256 encrypted index',
+};
+
+// ── VIRTUAL PROCESS TABLE ─────────────────────────────────────
+function genPID(){return 1000+(Math.random()*8000|0);}
+const PROCS=[
+  {pid:genPID(),name:'vyrnex-engine',cpu:0.4,mem:42.1,state:'S',threads:8},
+  {pid:genPID(),name:'ttl-daemon',cpu:0.1,mem:4.2,state:'S',threads:2},
+  {pid:genPID(),name:'relay-node',cpu:0.2,mem:18.7,state:'S',threads:4},
+  {pid:genPID(),name:'sig-watcher',cpu:0.0,mem:6.3,state:'S',threads:1},
+  {pid:genPID(),name:'parse-worker[0]',cpu:1.2,mem:11.4,state:'R',threads:1},
+  {pid:genPID(),name:'parse-worker[1]',cpu:0.8,mem:11.1,state:'R',threads:1},
+  {pid:genPID(),name:'wipe-gc',cpu:0.0,mem:2.1,state:'S',threads:1},
+];
+
+// ── HELPERS ───────────────────────────────────────────────────
+let _scrollPending=false;
+function termScroll(){
+  if(_scrollPending)return;
+  _scrollPending=true;
+  requestAnimationFrame(()=>{
+    const b=termBody();
+    if(b){
+      const nearBottom=b.scrollHeight-b.scrollTop-b.clientHeight<120;
+      if(nearBottom)b.scrollTop=b.scrollHeight;
+    }
+    _scrollPending=false;
+  });
+}
+
+const _TL_CLS={ok:'tl-ok',warn:'tl-warn',err:'tl-err',info:'tl-info',txt:'tl-txt',dim:'tl-dim',cmd:'tl-cmd',hi:'tl-hi',num:'tl-num',str:'tl-str'};
+let _ledTimer=null;
+let _cachedLed=null;
+
+function addTL(type,text,delay=0){
+  return new Promise(res=>{
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='tline';
+      const cls=_TL_CLS[type]||'tl-txt';
+      if(type==='err'){
+        if(!_cachedLed)_cachedLed=document.getElementById('term-threat-led');
+        if(_cachedLed){
+          _cachedLed.style.opacity='1';
+          clearTimeout(_ledTimer);
+          _ledTimer=setTimeout(()=>_cachedLed.style.opacity='.2',2000);
+        }
+        el.classList.add('flash-red');
+      } else if(type==='ok'){
+        el.classList.add('flash-green');
+      }
+      el.innerHTML=`<span class="tl-ts">${ts()}</span><span class="${cls}">${escH(text)}</span>`;
+      out().appendChild(el);
+      termScroll();res();
+    },delay);
+  });
+}
+
+function addRaw(html,delay=0){
+  return new Promise(res=>{
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='tline';
+      el.innerHTML=`<span class="tl-ts">${ts()}</span><span class="tl-txt">${html}</span>`;
+      out().appendChild(el);
+      termScroll();res();
+    },delay);
+  });
+}
+
+function addRule(delay=0){
+  return new Promise(res=>{
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='tl-rule';
+      el.textContent='  ─'.repeat(22);
+      out().appendChild(el);
+      termScroll();res();
+    },delay);
+  });
+}
+
+function typewriteLine(type,text,baseDelay=0,charDelay=14){
+  return new Promise(res=>{
+    setTimeout(()=>{
+      const el=document.createElement('div'); el.className='tline';
+      const cls={ok:'tl-ok',warn:'tl-warn',err:'tl-err',info:'tl-info',txt:'tl-txt',dim:'tl-dim',cmd:'tl-cmd'}[type]||'tl-txt';
+      const span=document.createElement('span'); span.className=cls;
+      const tsEl=document.createElement('span'); tsEl.className='tl-ts'; tsEl.textContent=ts();
+      el.appendChild(tsEl); el.appendChild(span);
+      out().appendChild(el);
+      termScroll();
+      let i=0, last=performance.now();
+      function tick(now){
+        const steps=Math.max(1,Math.floor((now-last)/charDelay));
+        for(let s=0;s<steps&&i<text.length;s++,i++) span.textContent+=text[i];
+        last=now;
+        if(i<text.length) requestAnimationFrame(tick);
+        else res();
+      }
+      requestAnimationFrame(tick);
+    },baseDelay);
+  });
+}
+
+function addProgress(label,color,steps=12,stepMs=55){
+  return new Promise(res=>{
+    const el=document.createElement('div'); el.className='tline';
+    const tsEl=document.createElement('span'); tsEl.className='tl-ts'; tsEl.textContent=ts();
+    const wrap=document.createElement('span'); wrap.className='tl-prog-wrap';
+    const lbl=document.createElement('span');
+    lbl.style.cssText=`font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:${color};min-width:200px;`;
+    lbl.textContent=label;
+    const bar=document.createElement('div'); bar.className='tl-prog-bar';
+    const fill=document.createElement('div'); fill.className='tl-prog-fill';
+    fill.style.cssText=`width:0%;background:${color};`;
+    const pctEl=document.createElement('span'); pctEl.className='tl-prog-pct'; pctEl.textContent='0%';
+    bar.appendChild(fill); wrap.appendChild(lbl); wrap.appendChild(bar); wrap.appendChild(pctEl);
+    el.appendChild(tsEl); el.appendChild(wrap);
+    out().appendChild(el);
+    termScroll();
+    let step=0;
+    const ms=Math.max(28,stepMs);
+    function tick(){
+      step++;
+      const p=Math.min(100,Math.round(step/steps*100));
+      fill.style.width=p+'%'; pctEl.textContent=p+'%';
+      if(step<steps) setTimeout(tick,ms);
+      else setTimeout(res,160);
+    }
+    setTimeout(tick,ms);
+  });
+}
+
+// ── BATCH LINE RENDERER ───────────────────────────────────────
+// Flushes multiple lines in one DocumentFragment — single reflow.
+function addBatch(rows){
+  return new Promise(res=>{
+    const frag=document.createDocumentFragment();
+    const now=ts();
+    rows.forEach(r=>{
+      const el=document.createElement('div');
+      el.className='tline'+(r.cls?' '+r.cls:'');
+      el.innerHTML=`<span class="tl-ts">${now}</span><span class="tl-txt">${r.html}</span>`;
+      frag.appendChild(el);
+    });
+    out().appendChild(frag);
+    termScroll();
+    res();
+  });
+}
+
+// ── AUTOCOMPLETE ──────────────────────────────────────────────
+const ALL_CMDS=['help','clear','whoami','uptime','status','scan','analyze','benchmark','parse','inspect','risk','grep','cat','ls','tree','net','infra','threads','memory','latency','share','purge','burn','encrypt','decode','pack','unpack','stats','watch','monitor','simulate','validate','history','echo','theme','matrix','search','version','sessions','destroy'];
+let acIdx=-1;
+
+function showAC(input){
+  const hint=document.getElementById('term-ac-hint');
+  if(!input){hint.classList.remove('open');return;}
+  const matches=ALL_CMDS.filter(c=>c.startsWith(input.toLowerCase()));
+  if(!matches.length||matches.length===1&&matches[0]===input){hint.classList.remove('open');return;}
+  hint.innerHTML=matches.slice(0,6).map((m,i)=>`<div class="term-ac-item${i===acIdx?' selected':''}" onclick="pickAC('${m}')">${escH(m)}<span class="ac-desc">${TERM_CMD_DESC[m]||''}</span></div>`).join('');
+  hint.classList.add('open');
+}
+
+function pickAC(cmd){
+  document.getElementById('term-cmd').value=cmd+' ';
+  document.getElementById('term-ac-hint').classList.remove('open');
+  document.getElementById('term-cmd').focus();
+}
+
+const TERM_CMD_DESC={help:'show commands',clear:'clear output',whoami:'session identity',uptime:'engine uptime',status:'system status',scan:'scan a registry key',analyze:'analyze config file',benchmark:'run benchmark simulation',parse:'parse raw config text',inspect:'inspect process/object',risk:'risk assessment',grep:'search output',cat:'read a file',ls:'list directory',tree:'directory tree',net:'network status',infra:'infrastructure map',threads:'thread monitor',memory:'memory map',latency:'latency simulation',share:'create secure snippet',purge:'purge all volatile objects',burn:'destroy snippet',encrypt:'encrypt payload',decode:'decode string',pack:'pack config',unpack:'unpack config',stats:'engine statistics',watch:'live stream mode',monitor:'process monitor',simulate:'run simulation',validate:'validate config',history:'command history',echo:'echo text',theme:'cycle terminal theme',matrix:'matrix overlay',search:'search signatures',version:'version info',sessions:'session stats',destroy:'destroy snippet by ID'};
+
+// ── THEME ─────────────────────────────────────────────────────
+function termCycleTheme(){
+  themeIdx=(themeIdx+1)%THEMES.length;
+  const t=THEMES[themeIdx];
+  const root=termRoot();
+  THEMES.forEach(th=>root.classList.remove('term-theme-'+th));
+  if(t!=='default')root.classList.add('term-theme-'+t);
+  addTL('ok',`Theme: ${t.toUpperCase()}`);
+}
+
+// ── BOOT SEQUENCE ─────────────────────────────────────────────
+async function bootSequence(){
+  const root=termRoot();root.classList.add('boot-glow');
+  await typewriteLine('dim','[INIT] Vyrnex Infrastructure Shell v2.0.0',180,13);
+  await addTL('dim','[INIT] Kernel: Linux vyrnex-node 6.8.0-ephemeral #1 SMP',420);
+  await addTL('dim','[INIT] CPU: 8×vCPU @ 4.2GHz | RAM: 64GB volatile | NVMe: none',580);
+  await addTL('dim','[BOOT] Sandboxed execution context...            ',760);
+  await addTL('dim','[BOOT] Volatile memory allocator...              ',920);
+  await addTL('dim','[BOOT] Ephemeral filesystem (tmpfs)...           ',1080);
+  await addTL('dim','[DB]   Loading REG signatures: 21,884 entries',1300);
+  await addTL('dim','[DB]   Loading CFG signatures:  3,211 entries',1440);
+  await addTL('dim','[DB]   Loading INI signatures:  3,547 entries',1580);
+  await addTL('ok', '[DB]   Signature database READY — 28,642 total',1760);
+  await addTL('dim','[PROC] vyrnex-engine   PID '+PROCS[0].pid+' — 8 threads online',1950);
+  await addTL('dim','[PROC] ttl-daemon      PID '+PROCS[1].pid+' — 1s tick active',2100);
+  await addTL('dim','[PROC] relay-node      PID '+PROCS[2].pid+' — ephemeral relay',2250);
+  await addTL('ok', '[READY] Zero-persistence enforced — all systems nominal',2450);
+  await addTL('warn','[INTEL] 3 active sessions flagged CRITICAL (last 1h)',2650);
+  await addTL('dim',"         type 'help' for commands — tab to autocomplete",2900);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// COMMAND IMPLEMENTATIONS
+// ═══════════════════════════════════════════════════════════════
+
+async function cmdHelp(){
+  await addTL('info','Vyrnex Infrastructure Shell — available commands:');
+  const cols=[
+    ['help',        'Show this help'],
+    ['status',      'Engine and subsystem status'],
+    ['uptime',      'Show engine uptime and load'],
+    ['whoami',      'Session identity and scope'],
+    ['version',     'Detailed version info'],
+    ['',            ''],
+    ['scan <key>',  'Scan a registry/cfg/ini key against threat DB'],
+    ['analyze <f>', 'Full threat analysis of a config file'],
+    ['parse <text>','Parse raw config line(s) inline'],
+    ['inspect <n>', 'Inspect process, object, or key by name'],
+    ['risk <key>',  'Detailed risk assessment for a key'],
+    ['grep <term>', 'Search threat signatures by keyword'],
+    ['validate <f>','Validate a config file structure'],
+    ['',            ''],
+    ['ls [path]',   'List virtual filesystem directory'],
+    ['cat <path>',  'Read a virtual filesystem file'],
+    ['tree [path]', 'Recursive directory tree'],
+    ['',            ''],
+    ['benchmark',   'Simulate frame pacing + perf pipeline'],
+    ['latency',     'Simulate input/render latency model'],
+    ['simulate',    'Run random threat scenario simulation'],
+    ['',            ''],
+    ['infra',       'Render infrastructure topology'],
+    ['net',         'Network and relay node status'],
+    ['threads',     'Thread and worker status'],
+    ['memory',      'Volatile memory allocation map'],
+    ['stats',       'Live engine statistics'],
+    ['monitor',     'Process monitor (interactive)'],
+    ['watch',       'Live stream mode — press Ctrl+C to exit'],
+    ['',            ''],
+    ['share',       'Generate encrypted volatile snippet'],
+    ['burn <id>',   'Immediately destroy snippet by ID'],
+    ['purge',       'Purge ALL volatile objects'],
+    ['encrypt <s>', 'Simulate AES-256-GCM encryption of payload'],
+    ['decode <hex>','Decode hex string'],
+    ['pack <f>',    'Pack config into portable bundle'],
+    ['unpack <b>',  'Unpack portable bundle'],
+    ['',            ''],
+    ['sessions',    'Active session statistics'],
+    ['history',     'Command history'],
+    ['echo <text>', 'Echo text to output'],
+    ['theme',       'Cycle terminal color theme'],
+    ['matrix',      'Enter matrix overlay mode'],
+    ['clear',       'Clear terminal output'],
+  ];
+  await addBatch(cols.map(([c,d])=>({
+    html:c||d
+      ?`<span style="color:#c4b8ff;min-width:180px;display:inline-block;font-size:.68rem;">${escH((c||'').padEnd(18))}</span><span style="color:var(--mu);font-size:.68rem;">${escH(d||'')}</span>`
+      :'',
+  })));
+}
+
+async function cmdStatus(){
+  await addTL('info','── System Status ──────────────────────────────────────');
+  const rows=[
+    ['ok','Engine',    'vyrnex-engine v2.0.0 — ONLINE'],
+    ['ok','Parser',    'regex-AST v2.1 — .reg/.cfg/.ini — ACTIVE'],
+    ['ok','Threat DB', '28,642 signatures — synced 00:01:44 ago'],
+    ['ok','TTL Engine','1s tick — burn-after-read — ENFORCED'],
+    ['ok','RAM Alloc', 'volatile-only — no disk writes — CLEAN'],
+    ['ok','Relay',     'ephemeral node — AES-256-GCM — ONLINE'],
+    ['warn','Sessions','2,691 active — 3 flagged CRITICAL'],
+    ['ok','Retention', 'ZERO — all objects volatile'],
+    ['ok','Uptime',    '14d 08h 19m 42s'],
+  ];
+  await addBatch(rows.map(([t,k,v])=>({
+    html:`<span style="color:var(--mu);min-width:80px;display:inline-block;font-size:.65rem;">${escH(k)}</span><span class="tl-${t}">  ${escH(v)}</span>`
+  })));
+}
+
+async function cmdUptime(){
+  const d=14,h=8,m=19,s=42;
+  const load=[0.41,0.38,0.35];
+  await addTL('txt',`  up ${d} days, ${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},  3 parse workers,  load average: ${load.join(', ')}`);
+  await addTL('dim',`  CPU: 8 vCPU | RSS: 84.3MB volatile | Threads: ${PROCS.reduce((a,p)=>a+p.threads,0)} total`);
+}
+
+async function cmdWhoami(){
+  const sid=Math.random().toString(36).slice(2,10).toUpperCase();
+  const ptr='0x'+((Math.random()*0xffffff|0).toString(16).padStart(6,'0'));
+  await addTL('info','── Session Context ──');
+  await addTL('dim',`  uid=1337(vyrnex-shell) gid=0(root) groups=0(root),1337(vyrnex)`);
+  await addTL('dim',`  session_id    ${sid}`);
+  await addTL('dim',`  mem_ptr       ${ptr} (volatile RAM)`);
+  await addTL('dim',`  scope         sandboxed · rate-limited · no-disk`);
+  await addTL('dim',`  ttl           session boundary`);
+  await addTL('ok', `  retention     ZERO — enforced at boundary`);
+}
+
+async function cmdVersion(){
+  await addTL('hi', 'Vyrnex Intelligence Engine');
+  const rows=[
+    ['Shell',    'v2.0.0 (2026-05-27)'],
+    ['Parser',   'regex-AST v2.1 — 43 compiled patterns'],
+    ['DB',       '28,642 signatures — REG/CFG/INI/PLACEBO'],
+    ['TTL',      '1s granularity — 3-pass wipe (random+zero+random)'],
+    ['Crypto',   'AES-256-GCM — per-object ephemeral keys'],
+    ['Protocol', 'stateless · zero-persistence · sandboxed'],
+    ['Kernel',   'Linux vyrnex-node 6.8.0-ephemeral'],
+    ['Compiler', 'clang 18.0.0 — LTO+PGO'],
+  ];
+  await addBatch(rows.map(([k,v])=>({
+    html:`<span style="color:var(--mu2);min-width:90px;display:inline-block;font-size:.68rem;">${escH(k)}</span><span style="color:#7070a0;">${escH(v)}</span>`
+  })));
+}
+
+async function cmdSessions(){
+  const m4el=document.getElementById('m4');
+  const active=m4el?parseInt(m4el.textContent.replace(/,/g,''),10)||2691:2691;
+  const m1el=document.getElementById('m1');
+  const blocked=m1el?m1el.textContent:'48,391';
+  await addTL('info','── Session Intelligence ──');
+  const rows=[
+    ['txt','Active sessions',       active.toLocaleString()],
+    ['txt','Configs analyzed (1h)', (9221+(Math.random()*80|0)).toLocaleString()],
+    ['err','Critical flags (1h)',   (194+(Math.random()*6|0)).toString()],
+    ['warn','Unsafe tweaks blocked',blocked],
+    ['txt','Snippets in relay',     (341+(Math.random()*20-10|0)).toString()+' (volatile)'],
+    ['txt','Avg session duration',  '00:04:12'],
+    ['ok', 'Zero-retention policy', 'ENFORCED'],
+  ];
+  await addBatch(rows.map(([t,k,v])=>({
+    html:`<span style="color:var(--mu);min-width:210px;display:inline-block;font-size:.65rem;">${escH(k)}</span><span class="tl-${t}">${escH(String(v))}</span>`
+  })));
+}
+
+async function cmdMemory(){
+  await addTL('info','── Volatile Memory Allocation Map ──');
+  const objs=[
+    {name:'sig-index        ',sz:42.1,used:38.4,col:'var(--grn)'},
+    {name:'parse-cache      ',sz:12.8,used:9.2, col:'var(--blu)'},
+    {name:'session-objects  ',sz:28.4,used:24.7,col:'var(--yel)'},
+    {name:'relay-buffers    ',sz:8.3, used:3.1, col:'var(--ac2)'},
+    {name:'ttl-heap         ',sz:6.1, used:5.8, col:'var(--red)'},
+    {name:'wipe-staging     ',sz:2.0, used:0.4, col:'var(--mu2)'},
+  ];
+  const memRows=[
+    {html:`<span style="color:var(--mu);font-size:.63rem;">${'REGION'.padEnd(20)}${'ALLOC'.padEnd(10)}${'USED'.padEnd(10)}UTIL</span>`},
+    ...objs.map(o=>{
+      const util=Math.round(o.used/o.sz*100);
+      const filled=Math.round(util/100*20);
+      const bar='█'.repeat(filled)+'░'.repeat(20-filled);
+      return{html:`<span style="color:var(--mu);font-size:.65rem;">${escH(o.name.padEnd(20))}</span><span style="color:var(--mu2);font-size:.65rem;">${String(o.sz+'MB').padEnd(10)}</span><span style="color:var(--mu2);font-size:.65rem;">${String(o.used+'MB').padEnd(10)}</span><span style="color:${o.col};font-size:.65rem;">${bar} ${util}%</span>`};
+    })
+  ];
+  await addBatch(memRows);
+  const total=objs.reduce((a,o)=>a+o.sz,0);
+  const usedT=objs.reduce((a,o)=>a+o.used,0);
+  await addTL('dim',`  Total: ${usedT.toFixed(1)}MB / ${total.toFixed(1)}MB  ·  no swap  ·  no disk writes`);
+  await addTL('ok', `  All allocations volatile — destroyed at session boundary`);
+}
+
+async function cmdThreads(){
+  await addTL('info','── Thread / Worker Status ──');
+  const hdr=[{html:`<span style="color:var(--mu);font-size:.63rem;">${'PID'.padEnd(8)}${'PROCESS'.padEnd(20)}${'STATE'.padEnd(8)}${'CPU%'.padEnd(8)}${'MEM'.padEnd(10)}THREADS</span>`}];
+  const procRows=PROCS.map(p=>{
+    const cpu=Math.max(0,p.cpu+(Math.random()*.3-.1)).toFixed(1);
+    const sc=p.state==='R'?'var(--grn)':p.state==='S'?'var(--mu2)':'var(--yel)';
+    return{html:`<span style="color:var(--mu2);font-size:.65rem;">${String(p.pid).padEnd(8)}</span><span style="color:#c4b8ff;font-size:.65rem;">${p.name.padEnd(20)}</span><span style="color:${sc};font-size:.65rem;">${p.state.padEnd(8)}</span><span style="color:var(--yel);font-size:.65rem;">${String(cpu+'%').padEnd(8)}</span><span style="color:var(--mu2);font-size:.65rem;">${String(p.mem.toFixed(1)+'MB').padEnd(10)}</span><span style="color:var(--mu);font-size:.65rem;">${p.threads}</span>`};
+  });
+  await addBatch([...hdr,...procRows]);
+  await addTL('dim',`  Total threads: ${PROCS.reduce((a,p)=>a+p.threads,0)} | Sandboxed | No root escapes`);
+}
+
+async function cmdNet(){
+  await addTL('info','── Network / Relay Status ──');
+  const nodes=[
+    {id:'relay-01',ip:'10.0.0.1',status:'ACTIVE',conn:341,lat:'1.2ms'},
+    {id:'relay-02',ip:'10.0.0.2',status:'STANDBY',conn:0,lat:'—'},
+    {id:'edge-01', ip:'10.0.1.1',status:'ACTIVE',conn:1204,lat:'0.8ms'},
+    {id:'edge-02', ip:'10.0.1.2',status:'ACTIVE',conn:887,lat:'1.1ms'},
+  ];
+  const netRows=[
+    {html:`<span style="color:var(--mu);font-size:.63rem;">${'NODE'.padEnd(12)}${'IP'.padEnd(14)}${'STATUS'.padEnd(12)}${'CONNS'.padEnd(8)}LATENCY</span>`},
+    ...nodes.map(n=>{
+      const sc=n.status==='ACTIVE'?'var(--grn)':'var(--mu)';
+      const conn=n.conn>0?Math.max(0,n.conn+(Math.random()*8-4|0)):0;
+      const lat=n.status==='ACTIVE'?(parseFloat(n.lat)+(Math.random()*.2-.1)).toFixed(1)+'ms':'—';
+      return{html:`<span style="color:#c4b8ff;font-size:.65rem;">${n.id.padEnd(12)}</span><span style="color:var(--mu2);font-size:.65rem;">${n.ip.padEnd(14)}</span><span style="color:${sc};font-size:.65rem;">${n.status.padEnd(12)}</span><span style="color:var(--yel);font-size:.65rem;">${String(conn).padEnd(8)}</span><span style="color:var(--mu2);font-size:.65rem;">${lat}</span>`};
+    })
+  ];
+  await addBatch(netRows);
+  await addTL('dim','  Protocol: ephemeral UDP + AES-256-GCM | No persistent connections');
+  await addTL('ok', '  Relay integrity: VERIFIED — no stored routes');
+}
+
+async function cmdInfra(){
+  await addTL('info','── Infrastructure Topology ──');
+  const lines=[
+    '  ┌─────────────────────────────────────────────────┐',
+    '  │            VYRNEX COMPUTE FABRIC                │',
+    '  └──────┬────────────────────────┬─────────────────┘',
+    '         │                        │',
+    '  ┌──────▼──────┐       ┌─────────▼─────────┐',
+    '  │  PARSER CORE│       │  THREAT MATRIX     │',
+    '  │  8 threads  │──────▶│  28,642 sigs       │',
+    '  │  reg/cfg/ini│       │  sev: INFO→CRIT    │',
+    '  └──────┬──────┘       └─────────┬──────────┘',
+    '         │                        │',
+    '  ┌──────▼──────┐       ┌─────────▼──────────┐',
+    '  │  VOLATILE   │       │  TTL ENGINE         │',
+    '  │  RAM ALLOC  │◀─────▶│  1s tick · 3-pass  │',
+    '  │  no disk    │       │  wipe on expiry     │',
+    '  └──────┬──────┘       └─────────┬──────────┘',
+    '         │                        │',
+    '  ┌──────▼────────────────────────▼──────────┐',
+    '  │         EPHEMERAL RELAY NODE              │',
+    '  │  AES-256-GCM · burn-after-read · TTL     │',
+    '  └──────────────────────────────────────────┘',
+  ];
+  for(const l of lines) await addTL('dim',l,55);
+  await addTL('ok','  Zero-persistence enforced at every layer');
+}
+
+async function cmdStats(){
+  await addTL('info','── Engine Statistics ──');
+  const st=[
+    ['Signatures','28,642','total loaded'],
+    ['REG patterns','21,884','registry keys'],
+    ['CFG patterns','3,211','source engine / cs2 / apex'],
+    ['INI patterns','3,547','unreal engine / game ini'],
+    ['Dangerous','12','CRITICAL severity'],
+    ['Deprecated','8','OS-removed keys'],
+    ['Placebo','14','confirmed 0-effect tweaks'],
+    ['Safe','11','legitimate optimizations'],
+    ['Sessions (now)','2,691','volatile'],
+    ['Threats blocked','48,391','total all-time'],
+    ['Snippets burned','913,822','all-time relay destructions'],
+  ];
+  await addBatch(st.map(([k,v,note])=>({
+    html:`<span style="color:var(--mu);font-size:.65rem;min-width:170px;display:inline-block;">${escH(k)}</span><span style="color:#c4b8ff;font-size:.65rem;min-width:80px;display:inline-block;">${escH(v)}</span><span style="color:var(--mu);font-size:.63rem;">${escH(note)}</span>`
+  })));
+}
+
+async function cmdBenchmark(){
+  await addTL('info','── Performance Benchmark Simulation ──');
+  await addTL('dim','  Sampling: frame pacing · scheduling · memory alloc · render pipeline');
+  await addRule();
+  await addProgress('Frame pacing analysis  ','var(--grn)',16,55);
+  await addProgress('CPU thread scheduling  ','var(--ac2)',12,55);
+  await addProgress('Memory alloc timing    ','var(--blu)',10,55);
+  await addProgress('Render pipeline timing ','var(--yel)',14,55);
+  await addProgress('Latency model          ','var(--grn)', 8,55);
+  await addRule();
+  const fps=(Math.random()*60+180)|0;
+  const ftAvg=1000/fps;
+  const ftP95=ftAvg*1.14;
+  const ftP99=ftAvg*1.38;
+  const ftMax=ftAvg*1.72;
+  const cpuLat=(Math.random()*.6+.18).toFixed(2);
+  const gpuLat=(Math.random()*1.4+.8).toFixed(2);
+  const inputLat=(Math.random()*.35+.08).toFixed(2);
+  const verdict=ftP99>16.67?'warn':'ok';
+  await addBatch([
+    {html:`<span style="color:var(--mu);font-size:.65rem;min-width:190px;display:inline-block;">Target framerate</span><span class="tl-ok">${fps} FPS</span>`},
+    {html:`<span style="color:var(--mu);font-size:.65rem;min-width:190px;display:inline-block;">Avg frame time</span><span class="tl-txt">${ftAvg.toFixed(2)}ms</span>`},
+    {html:`<span style="color:var(--mu);font-size:.65rem;min-width:190px;display:inline-block;">P95 frame time</span><span class="tl-txt">${ftP95.toFixed(2)}ms</span>`},
+    {html:`<span style="color:var(--mu);font-size:.65rem;min-width:190px;display:inline-block;">P99 frame time</span><span class="tl-${verdict}">${ftP99.toFixed(2)}ms${ftP99>16.67?' ← above 60Hz refresh':''}</span>`},
+    {html:`<span style="color:var(--mu);font-size:.65rem;min-width:190px;display:inline-block;">Worst frame spike</span><span class="tl-warn">${ftMax.toFixed(2)}ms</span>`},
+    {html:`<span style="color:var(--mu);font-size:.65rem;min-width:190px;display:inline-block;">CPU dispatch latency</span><span class="tl-txt">${cpuLat}ms</span>`},
+    {html:`<span style="color:var(--mu);font-size:.65rem;min-width:190px;display:inline-block;">GPU pipeline latency</span><span class="tl-txt">${gpuLat}ms</span>`},
+    {html:`<span style="color:var(--mu);font-size:.65rem;min-width:190px;display:inline-block;">Input round-trip</span><span class="tl-ok">${inputLat}ms (raw)</span>`},
+  ]);
+  await addTL('ok','  Benchmark complete');
+}
+
+async function cmdLatency(){
+  await addTL('info','── Input/Render Latency Simulation ──');
+  await addTL('dim','  Modeling: peripheral → CPU → GPU → display');
+  await addRule(150);
+  const stages=[
+    ['Peripheral poll',     (Math.random()*.5+.1).toFixed(2)+'ms', 'USB/Bluetooth polling rate'],
+    ['OS input stack',      (Math.random()*.3+.05).toFixed(2)+'ms','driver + HID processing'],
+    ['Engine input',        (Math.random()*.2+.02).toFixed(2)+'ms','vyrnex input handler'],
+    ['Game logic tick',     (Math.random()*1.2+.4).toFixed(2)+'ms','game frame processing'],
+    ['CPU → GPU submit',    (Math.random()*0.4+.1).toFixed(2)+'ms','command buffer submit'],
+    ['GPU render',          (Math.random()*2.5+1.0).toFixed(2)+'ms','shaders + rasterize'],
+    ['Scanout / flip',      (Math.random()*0.3+.1).toFixed(2)+'ms','display controller'],
+    ['Monitor response',    '1.00ms',                                'IPS panel GtG'],
+  ];
+  let total=0;
+  for(const[stage,val,note]of stages){
+    const ms=parseFloat(val);total+=ms;
+    const col=ms>2?'var(--red)':ms>1?'var(--yel)':'var(--grn)';
+    await addRaw(`<span style="color:var(--mu);font-size:.64rem;min-width:190px;display:inline-block;">${escH(stage)}</span><span style="color:${col};font-size:.65rem;min-width:65px;display:inline-block;">${escH(val)}</span><span style="color:var(--mu);font-size:.62rem;">${escH(note)}</span>`,80);
+  }
+  await addRule(100);
+  await addTL('hi', `  Total end-to-end latency: ~${total.toFixed(1)}ms`);
+  await addTL(total>15?'warn':'ok',`  ${total>15?'Above':'Within'} competitive threshold (≤15ms target)`);
+}
+
+async function cmdSimulate(){
+  const scenarios=[
+    {name:'Ransomware delivery via FPS pack',keys:['DisableScriptScanning','DisableRealtimeMonitoring'],sev:'CRITICAL'},
+    {name:'Placebo overload — zero actual FPS gain',keys:['SystemResponsiveness','GpuPriority','NetworkThrottlingIndex'],sev:'PLACEBO'},
+    {name:'Deprecated scheduler flood',keys:['useplatformclock','tscsyncpolicy','IRQ8Period'],sev:'DEPRECATED'},
+    {name:'Legitimate optimization only',keys:['HwSchMode','Win32PrioritySeparation','AllowGameDVR'],sev:'SAFE'},
+  ];
+  const sc=scenarios[Math.random()*scenarios.length|0];
+  await addTL('info',`── Threat Scenario Simulation: ${sc.sev} ──`);
+  await addTL('dim',`  Scenario: ${sc.name}`);
+  await addRule(200);
+  await addProgress('Generating config payload','var(--ac2)',10,300);
+  await addProgress('Injecting target keys    ','var(--red)',8, 300);
+  await addProgress('Running parser engine    ','var(--yel)',12,300);
+  await addRule(200);
+  for(const k of sc.keys){
+    const found=Object.entries(THREAT_DB).find(([n])=>n===k);
+    if(found){
+      const[,t]=found;
+      const type=t.danger?'err':t.placebo?'warn':'ok';
+      await addTL(type,`  [${t.tag.padEnd(11)}] ${k} — sev:${t.severity}/10 · ${t.fps_real}`);
+    } else {
+      await addTL('txt',`  [SETTING   ] ${k}`);
+    }
+  }
+  await addRule(200);
+  if(sc.sev==='CRITICAL')await addTL('err','  VERDICT: Config is DANGEROUS — do not apply');
+  else if(sc.sev==='PLACEBO')await addTL('warn','  VERDICT: Config is PLACEBO — zero measured FPS gain');
+  else if(sc.sev==='DEPRECATED')await addTL('warn','  VERDICT: Config is OUTDATED — OS ignores all keys');
+  else await addTL('ok','  VERDICT: Config is SAFE — legitimate optimizations only');
+}
+
+async function cmdShare(){
+  const id=Array.from({length:8},()=>'abcdefghjkmnpqrstuvwxyz0123456789'[Math.random()*34|0]).join('');
+  const ttlSec=(Math.random()*3540+60)|0;
+  const ptr='0x'+((Math.random()*0xffffff|0).toString(16).padStart(6,'0'));
+  await addTL('info','── Creating Ephemeral Snippet ──');
+  await addProgress('Allocating volatile object ','var(--blu)',8,250);
+  await addProgress('Generating AES-256-GCM key ','var(--ac2)',6,250);
+  await addProgress('Encrypting payload         ','var(--grn)',10,250);
+  await addTL('ok', `  ID:       ${id}`);
+  await addTL('dim',`  URL:      vyrnex.dev/s/${id}`);
+  await addTL('dim',`  TTL:      ${ttlSec}s`);
+  await addTL('dim',`  Mode:     BURN-AFTER-READ`);
+  await addTL('dim',`  Crypto:   AES-256-GCM · ephemeral key`);
+  await addTL('dim',`  Ptr:      ${ptr} (volatile RAM only)`);
+  await addTL('ok', `  Status:   LIVE — destroy with: burn ${id}`);
+}
+
+async function cmdBurn(id){
+  if(!id){await addTL('err','Usage: burn <snippet_id>');return;}
+  const steps=[
+    ['info',`Destruction triggered: ${id}`],
+    ['warn','TTL override: 0s'],
+    ['warn','Pointer deref: DONE'],
+    ['warn','Overwrite pass 1/3: random bytes'],
+    ['warn','Overwrite pass 2/3: zero fill'],
+    ['warn','Overwrite pass 3/3: random bytes'],
+    ['ok',  `Snippet ${id} — DESTROYED — 0 recoverable traces`],
+  ];
+  for(const[t,m]of steps)await addTL(t,m,370);
+}
+
+async function cmdPurge(){
+  const count=(Math.random()*400+50)|0;
+  await addTL('warn',`Purging ${count} volatile objects...`);
+  await addProgress('Dereferencing pointers ','var(--red)',12,300);
+  await addProgress('3-pass wipe            ','var(--yel)',18,300);
+  await addProgress('Freeing allocations    ','var(--grn)',8, 300);
+  await addTL('ok', `${count} objects destroyed — ${((count*42.3)/1024).toFixed(1)}MB freed — 0 traces`);
+}
+
+async function cmdEncrypt(payload){
+  if(!payload){await addTL('err','Usage: encrypt <payload>');return;}
+  const key=Array.from({length:32},()=>(Math.random()*256|0).toString(16).padStart(2,'0')).join('');
+  const nonce=Array.from({length:12},()=>(Math.random()*256|0).toString(16).padStart(2,'0')).join('');
+  const ct=Array.from({length:Math.min(payload.length+16,48)},()=>(Math.random()*256|0).toString(16).padStart(2,'0')).join('');
+  const tag=Array.from({length:16},()=>(Math.random()*256|0).toString(16).padStart(2,'0')).join('');
+  await addTL('info','── AES-256-GCM Encryption ──');
+  await addTL('dim',`  algo:    AES-256-GCM`);
+  await addTL('dim',`  key:     ${key.slice(0,32)}...`);
+  await addTL('dim',`  nonce:   ${nonce}`);
+  await addTL('dim',`  ct:      ${ct.slice(0,48)}...`);
+  await addTL('dim',`  tag:     ${tag}`);
+  await addTL('ok', `  Encrypted — key ephemeral — destroyed after this session`);
+}
+
+async function cmdDecode(hex){
+  if(!hex){await addTL('err','Usage: decode <hex_string>');return;}
+  const clean=hex.replace(/[^0-9a-fA-F]/g,'');
+  if(clean.length<2){await addTL('err','Invalid hex string');return;}
+  let ascii='';
+  for(let i=0;i<Math.min(clean.length,64);i+=2){
+    const byte=parseInt(clean.slice(i,i+2),16);
+    ascii+=byte>=32&&byte<127?String.fromCharCode(byte):'.';
+  }
+  await addTL('dim',`  hex:   ${clean.slice(0,48)}${clean.length>48?'...':''}`);
+  await addTL('txt',`  ascii: ${ascii}${clean.length>64?'...':''}`);
+  await addTL('dim',`  bytes: ${clean.length/2}`);
+}
+
+async function cmdPack(file){
+  if(!file){await addTL('err','Usage: pack <filename>');return;}
+  const id=Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz0123456789'[Math.random()*34|0]).join('');
+  await addTL('info',`── Packing: ${file} ──`);
+  await addProgress('Parsing config structure','var(--ac2)',8,250);
+  await addProgress('Compressing entries     ','var(--blu)',6,250);
+  await addProgress('Signing bundle          ','var(--grn)',4,250);
+  await addTL('ok', `  Bundle: ${id}.vxb (${(Math.random()*4+1.2).toFixed(1)}KB)`);
+  await addTL('dim',`  Unpack with: unpack ${id}.vxb`);
+}
+
+async function cmdUnpack(bundle){
+  if(!bundle){await addTL('err','Usage: unpack <bundle_id.vxb>');return;}
+  await addTL('info',`── Unpacking: ${bundle} ──`);
+  await addProgress('Verifying signature ','var(--grn)',6,200);
+  await addProgress('Decompressing       ','var(--blu)',8,200);
+  await addTL('ok', `  Extracted to /tmp/${bundle.replace('.vxb','')}/`);
+  await addTL('dim',`  Use: ls /tmp/${bundle.replace('.vxb','')}/`);
+}
+
+async function cmdValidate(file){
+  if(!file){await addTL('err','Usage: validate <filename>');return;}
+  await addTL('info',`── Validating: ${file} ──`);
+  const ext=file.split('.').pop().toLowerCase();
+  const fmt=ext==='reg'?'REG':ext==='cfg'?'CFG':ext==='ini'?'INI':'UNKNOWN';
+  await addProgress('Format detection    ','var(--ac2)',4,200);
+  await addProgress('Syntax validation   ','var(--grn)',8,200);
+  await addProgress('Key structure check ','var(--blu)',6,200);
+  if(fmt==='UNKNOWN'){await addTL('warn','  Unknown format — use .reg/.cfg/.ini');return;}
+  await addTL('ok', `  Format: ${fmt} — syntax valid`);
+  await addTL('dim',`  Encoding: UTF-8/ASCII`);
+  await addTL('dim',`  Use 'analyze ${file}' for full threat scan`);
+}
+
+async function cmdLs(path){
+  const p=path||'/';
+  const entries=FS[p];
+  if(!entries){await addTL('err',`ls: ${path}: No such file or directory`);return;}
+  await addTL('dim',`  ${p}:`);
+  if(!entries.length){await addTL('dim','  (empty)');return;}
+  for(const e of entries){
+    const isDir=!!FS[p+'/'+e]||!!FS[(p==='/'?'':p)+'/'+e];
+    const col=isDir?'var(--blu)':'var(--mu2)';
+    const suffix=isDir?'/':'';
+    await addRaw(`<span style="color:${col};font-size:.68rem;">${escH(e+suffix)}</span>`,30);
+  }
+}
+
+async function cmdCat(path){
+  const content=FILE_CONTENT[path];
+  if(!content){
+    // check it's a known path
+    const allPaths=Object.values(FS).flat();
+    const fname=path.split('/').pop();
+    if(!allPaths.includes(fname)&&!Object.keys(FILE_CONTENT).includes(path)){
+      await addTL('err',`cat: ${path}: No such file`);return;
+    }
+    await addTL('dim',`[BINARY or restricted: ${path}]`);return;
+  }
+  for(const line of content.split('\n')) await addTL('txt','  '+line,35);
+}
+
+async function cmdTree(path){
+  const root=path||'/';
+  await addTL('dim',root);
+  function printDir(p,prefix){
+    const entries=FS[p];if(!entries)return;
+    const lines=[];
+    entries.forEach((e,i)=>{
+      const isLast=i===entries.length-1;
+      const connector=isLast?'└── ':'├── ';
+      const childPath=(p==='/'?'':p)+'/'+e;
+      const isDir=!!FS[childPath];
+      lines.push({prefix:prefix+connector,name:e+(isDir?'/':''),isDir,childPath,childPrefix:prefix+(isLast?'    ':'│   ')});
+    });
+    return lines;
+  }
+  const stack=[[root,'']];
+  while(stack.length){
+    const[p,pfx]=stack.shift();
+    const lines=printDir(p,pfx)||[];
+    for(const l of lines){
+      out().appendChild(Object.assign(document.createElement('div'),{className:'tline',innerHTML:`<span class="tl-ts">${ts()}</span><span style="color:${l.isDir?'var(--blu)':'var(--mu2)'};font-size:.67rem;font-family:'IBM Plex Mono',monospace;">${escH(l.prefix+l.name)}</span>`}));
+      if(l.isDir&&p.split('/').length<4)stack.push([l.childPath,l.childPrefix]);
+    }
+  }
+  termScroll();
+}
+
+async function cmdGrep(term){
+  if(!term){await addTL('err','Usage: grep <term>');return;}
+  await addTL('info',`Searching signatures for: "${term}"`);
+  const q=term.toLowerCase();
+  const hits=Object.entries(THREAT_DB).filter(([k,v])=>
+    k.toLowerCase().includes(q)||v.description.toLowerCase().includes(q)||v.category.toLowerCase().includes(q)||v.tag.toLowerCase().includes(q)
+  );
+  if(!hits.length){await addTL('warn',`  No matches for "${term}"`);return;}
+  await addTL('dim',`  ${hits.length} match${hits.length>1?'es':''}:`);
+  for(const[k,v]of hits.slice(0,10)){
+    const type=v.danger?'err':v.placebo?'warn':'ok';
+    await addTL(type,`  [${v.tag.padEnd(11)}] ${k.padEnd(26)} · ${v.category} · sev:${v.severity}/10`,50);
+  }
+  if(hits.length>10)await addTL('dim',`  …${hits.length-10} more — refine query`);
+}
+
+async function cmdInspect(name){
+  if(!name){await addTL('err','Usage: inspect <process_name or key>');return;}
+  const proc=PROCS.find(p=>p.name.toLowerCase().includes(name.toLowerCase()));
+  if(proc){
+    await addTL('info',`── Process: ${proc.name} ──`);
+    await addTL('dim',`  PID:     ${proc.pid}`);
+    await addTL('dim',`  State:   ${proc.state}`);
+    await addTL('dim',`  CPU:     ${proc.cpu}%`);
+    await addTL('dim',`  MEM:     ${proc.mem}MB (volatile)`);
+    await addTL('dim',`  Threads: ${proc.threads}`);
+    await addTL('ok', '  All memory volatile — no persistent writes');
+    return;
+  }
+  const found=Object.entries(THREAT_DB).find(([k])=>k.toLowerCase().includes(name.toLowerCase()));
+  if(found){
+    const[k,v]=found;
+    await addTL('info',`── Signature: ${k} ──`);
+    await addTL(v.danger?'err':v.placebo?'warn':'ok',`  Risk:    ${v.risk.toUpperCase()} · sev:${v.severity}/10`);
+    await addTL('dim',`  Tag:     ${v.tag}`);
+    await addTL('dim',`  Format:  .${v.format.toUpperCase()}`);
+    await addTL('dim',`  Claimed: ${v.fps_claim} / Real: ${v.fps_real}`);
+    await addTL('dim',`  Placebo: ${v.placebo_prob}%`);
+    await addTL('txt',`  Info:    ${v.description}`);
+    await addTL('dim',`  Plain:   ${v.plain}`);
+    return;
+  }
+  await addTL('warn',`  "${name}" not found in process table or signature DB`);
+}
+
+async function cmdRisk(key){
+  if(!key){await addTL('err','Usage: risk <key_name>');return;}
+  const found=Object.entries(THREAT_DB).find(([k])=>k.toLowerCase().includes(key.toLowerCase()));
+  if(!found){
+    await addTL('warn',`  Key "${key}" not in threat database`);
+    await addTL('dim','  Cannot determine risk — verify against documentation');
+    return;
+  }
+  const[k,v]=found;
+  await addTL('info',`── Risk Assessment: ${k} ──`);
+  const riskBars=[
+    ['Security risk',   10-v.sec_impact,   'var(--grn)','var(--red)'],
+    ['Stability risk',  10-v.stab_impact,  'var(--grn)','var(--yel)'],
+    ['FPS real gain',   v.fps_score,        'var(--ac2)','var(--mu)'],
+    ['Placebo prob',    v.placebo_prob/10,  'var(--yel)','var(--mu)'],
+    ['Severity',        v.severity,         'var(--red)','var(--mu)'],
+  ];
+  for(const[label,val,col]of riskBars){
+    const barsCount=Math.round(Math.min(10,Math.max(0,val)));
+    const bar='▓'.repeat(barsCount)+'░'.repeat(10-barsCount);
+    await addRaw(`<span style="color:var(--mu);font-size:.64rem;min-width:130px;display:inline-block;">${escH(label)}</span><span style="color:${col};font-size:.65rem;">${bar}</span><span style="color:var(--mu2);font-size:.62rem;"> ${escH(String(Math.round(val)))}/10</span>`,70);
+  }
+  await addRule(100);
+  await addTL(v.danger?'err':v.placebo?'warn':'ok',`  VERDICT: ${v.danger?'DANGEROUS — do not apply':v.placebo?'PLACEBO — zero measured effect':'Safe to apply with caveats'}`);
+  await addTL('dim',`  Side effects: ${(v.side_effects||[]).join(' · ')||'none documented'}`);
+}
+
+async function cmdParse(text){
+  if(!text){await addTL('err','Usage: parse <config_text>');return;}
+  const parsed=parseConfig(text);
+  await addTL('info',`── Inline Parse — ${FORMAT_LABEL[parsed.fmt]||'?'} ──`);
+  for(const r of parsed.results){
+    if(r.type==='blank'||r.type==='comment')continue;
+    if(r.type==='struct'){await addTL('dim',`  ${r.line}`);continue;}
+    if(r.type==='known'){await addTL('txt',`  ${r.keyName||r.line} — UNKNOWN`);continue;}
+    if(r.type==='threat'){
+      const t=r.threat;
+      const type=t.danger?'err':t.placebo?'warn':t.risk==='safe'?'ok':'info';
+      await addTL(type,`  [${t.tag.padEnd(11)}] ${r.keyName} — ${t.fps_real} — ${t.plain.slice(0,60)}`);
+    }
+  }
+  await addTL('dim',`  Security:${parsed.secScore}/10 · Stability:${parsed.stabScore}/10 · FPS:${parsed.fpsScore}/10 · Placebo:${parsed.placeboPct}%`);
+}
+
+async function cmdHistory(){
+  if(!TERM_HIST.length){await addTL('dim','  No history yet');return;}
+  await addTL('info','── Command History ──');
+  TERM_HIST.forEach((h,i)=>{addTL('dim',`  ${String(i+1).padStart(3,'0')}  ${h}`);});
+}
+
+async function cmdWatch(){
+  if(watchActive){
+    watchActive=false;clearInterval(watchInterval);watchInterval=null;
+    const badge=document.getElementById('term-mode-badge');
+    if(badge){badge.textContent='SHELL';badge.className='cbadge bg-live';}
+    await addTL('ok','Watch mode stopped — stream closed');return;
+  }
+  watchActive=true;
+  const badge=document.getElementById('term-mode-badge');
+  if(badge)badge.innerHTML='<span class="watch-badge"><span class="watch-badge-dot"></span>WATCH</span>';
+  await addTL('info','── Watch Mode — live infrastructure stream ── (run again to stop)');
+  const events=[
+    ()=>addTL('warn',`[DETECT]  DisableAntiSpyware — session ${randId()} — sev:10/10`),
+    ()=>addTL('ok',  `[DESTROY] Snippet ${randId()} — 3-pass wipe complete — 0 traces`),
+    ()=>addTL('info',`[PARSE]   Config scored — sec:${randScore()} stab:${randScore()} fps:${randScore()}`),
+    ()=>addTL('dim', `[TTL]     Object ${randId()} expires in ${(Math.random()*55+5|0)}s — volatile`),
+    ()=>addTL('warn',`[THREAT]  SystemResponsiveness=0 — placebo prob 97% — no FPS gain`),
+    ()=>addTL('ok',  `[SESSION] Session ${randId()} closed — allocs freed — no persistence`),
+    ()=>addTL('info',`[SYNC]    Signature index verified — 28,642 entries intact`),
+    ()=>addTL('dim', `[MEM]     Alloc ${(Math.random()*320+64|0)}KB — ptr 0x${(Math.random()*0xffff|0).toString(16).padStart(4,'0')} — volatile`),
+    ()=>addTL('warn',`[BLOCKED] DisableWindowsDefender — CRITICAL intercept — payload dropped`),
+    ()=>addTL('ok',  `[GC]      ${(Math.random()*14+2|0)} objects freed — ${(Math.random()*380+40|0)}KB reclaimed`),
+    ()=>addTL('info',`[RELAY]   Snippet ${randId()} — AES-256-GCM key rotated`),
+    ()=>addTL('warn',`[DETECT]  LargeSystemCache=1 — counter-productive on gaming hw`),
+    ()=>addTL('dim', `[PARSER]  ${(Math.random()*3200+4000|0)} keys/s throughput — workers nominal`),
+  ];
+  watchInterval=setInterval(()=>{
+    if(!watchActive){clearInterval(watchInterval);watchInterval=null;return;}
+    events[Math.random()*events.length|0]();
+  },1400);
+}
+
+async function cmdMonitor(){
+  await addTL('info','── Process Monitor (snapshot) ──');
+  await addTL('dim',`  ${'PID'.padEnd(8)}${'PROCESS'.padEnd(22)}${'CPU%'.padEnd(8)}${'MEM'.padEnd(10)}${'STATE'.padEnd(8)}THREADS`);
+  await addRule(50);
+  for(const p of PROCS){
+    const cpu=(p.cpu+Math.random()*.3).toFixed(1);
+    const mem=(p.mem+Math.random()*2-.5).toFixed(1);
+    const stcol=p.state==='R'?'var(--grn)':'var(--mu2)';
+    await addRaw(`<span style="color:var(--mu);font-size:.64rem;">${String(p.pid).padEnd(8)}</span><span style="color:#c4b8ff;font-size:.64rem;">${p.name.padEnd(22)}</span><span style="color:var(--yel);font-size:.64rem;">${String(cpu).padEnd(8)}</span><span style="color:var(--mu2);font-size:.64rem;">${String(mem+'MB').padEnd(10)}</span><span style="color:${stcol};font-size:.64rem;">${p.state.padEnd(8)}</span><span style="color:var(--mu);font-size:.64rem;">${p.threads}</span>`,60);
+  }
+  await addTL('dim','  Use watch for live stream. Use threads for thread detail.');
+}
+
+let _matrixRaf=null;
+function cmdMatrix(){
+  const overlay=document.getElementById('matrix-overlay');
+  if(_matrixRaf){cancelAnimationFrame(_matrixRaf);_matrixRaf=null;}
+  overlay.classList.add('open');
+  const canvas=document.getElementById('matrix-canvas');
+  const dpr=Math.min(devicePixelRatio,2);
+  const W=window.innerWidth,H=window.innerHeight;
+  canvas.width=W*dpr; canvas.height=H*dpr;
+  canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+  const COL_W=14;
+  const cols=Math.floor(W/COL_W);
+  const drops=new Int16Array(cols).fill(1);
+  const CHARS='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789VYRNEX<>{}[]|;:';
+  const CHAR_LEN=CHARS.length;
+  ctx.font=`13px 'IBM Plex Mono',monospace`;
+  function drawMatrix(){
+    ctx.fillStyle='rgba(0,0,0,.05)';ctx.fillRect(0,0,W,H);
+    for(let i=0;i<cols;i++){
+      ctx.fillStyle=Math.random()>.92?'#fff':`hsl(${130+Math.random()*18|0},100%,${42+Math.random()*28|0}%)`;
+      ctx.fillText(CHARS[Math.random()*CHAR_LEN|0],i*COL_W,drops[i]*COL_W);
+      if(drops[i]*COL_W>H&&Math.random()>.975)drops[i]=0;
+      drops[i]++;
+    }
+    _matrixRaf=requestAnimationFrame(drawMatrix);
+  }
+  _matrixRaf=requestAnimationFrame(drawMatrix);
+}
+
+function closeMatrix(){
+  if(_matrixRaf){cancelAnimationFrame(_matrixRaf);_matrixRaf=null;}
+  const overlay=document.getElementById('matrix-overlay');
+  const canvas=document.getElementById('matrix-canvas');
+  if(canvas){const c=canvas.getContext('2d');if(c)c.clearRect(0,0,canvas.width,canvas.height);}
+  overlay.classList.remove('open');
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('matrix-overlay').classList.contains('open'))closeMatrix();},{passive:true});
+
+// ── ANALYZE (enhanced — uses THREAT_DB) ──────────────────────
+async function termAnalyze(file){
+  const ext=file.split('.').pop().toLowerCase();
+  const fmt=ext==='reg'?'REG':ext==='cfg'||ext==='txt'?'CFG':ext==='ini'?'INI':'AUTO';
+  await addTL('info',`── Analyzing: ${file} (${fmt}) ──`);
+  const steps=['Tokenizing input stream','Detecting file format','Loading signatures (28,642)','Regex classifier — per line','Deprecated path detection','Placebo probability engine','OS build compatibility check','Generating report'];
+  for(const[i,s]of steps.entries()) await addTL('dim',`  [${String(i+1).padStart(2,'0')}/${steps.length}] ${s}...`,i*220);
+  await addRule(steps.length*220+100);
+  const rows=fmt==='CFG'?[
+    {t:'ok',  m:'  [SETTING   ] fps_max 400                   framerate cap — monitor-dependent'},
+    {t:'warn',m:'  [DEPRECATED] mat_queue_mode 2               +0 FPS — CS2: key removed 2020'},
+    {t:'ok',  m:'  [SAFE      ] m_rawinput 1                  raw input — recommended'},
+    {t:'warn',m:'  [CAUTION   ] cl_interp 0                   aliasing risk below server tickrate'},
+    {t:'ok',  m:'  [SETTING   ] r_drawtracers_firstperson 0   +0 to +2 FPS — render pass removed'},
+    {t:'dim', m:''},
+    {t:'hi',  m:'  ── Performance Estimation ──────────────────────────'},
+    {t:'dim', m:'  Format:   .CFG (Source/CS2)'},
+    {t:'ok',  m:'  Real gain: +2 to +5 FPS (render opts confirmed)'},
+    {t:'warn',m:'  Placebo:   34%  ·  Security: NONE'},
+    {t:'ok',  m:'  Score:     Safety 10/10 · FPS 4/10 · Stability 10/10'},
+  ]:fmt==='INI'?[
+    {t:'warn',m:'  [CAUTION   ] bSmoothFrameRate=True          frametime variance — DISABLE'},
+    {t:'ok',  m:'  [SETTING   ] bUseBackgroundLoadingFromFileCache   reduces stutter'},
+    {t:'ok',  m:'  [SETTING   ] ResolutionSizeX=1920           1080p standard'},
+    {t:'warn',m:'  [CAUTION   ] PoolSize=3072                  verify vs GPU VRAM'},
+    {t:'dim', m:''},
+    {t:'hi',  m:'  ── Performance Estimation ──────────────────────────'},
+    {t:'dim', m:'  Format:  .INI (Unreal Engine)'},
+    {t:'warn',m:'  bSmoothFrameRate: causes frametime spikes — disable'},
+    {t:'ok',  m:'  Score: Safety 9/10 · FPS 5/10 · Stability 8/10'},
+  ]:[
+    {t:'ok',  m:'  [SAFE      ] Win32PrioritySeparation        +1 to +2 FPS (confirmed)'},
+    {t:'warn',m:'  [DEPRECATED] NetworkThrottlingIndex          +0 FPS — Win10 1903 removed'},
+    {t:'warn',m:'  [PLACEBO   ] SystemResponsiveness=0          +0 FPS — 97% placebo prob'},
+    {t:'err', m:'  [DANGEROUS ] DisableAntiSpyware              CRITICAL — AV stack disabled'},
+    {t:'ok',  m:'  [SAFE      ] AllowGameDVR=0                  +2 to +5 FPS (confirmed)'},
+    {t:'dim', m:''},
+    {t:'hi',  m:'  ── Performance Estimation ──────────────────────────'},
+    {t:'dim', m:'  Format:  .REG (Windows Registry)'},
+    {t:'err', m:'  Predicted real: +2 to +6 FPS'},
+    {t:'warn',m:'  Placebo: 91%  ·  Security: CRITICAL'},
+    {t:'err', m:'  Score: Security 2/10 · FPS 2/10 · Stability 7/10'},
+  ];
+  for(const[i,r]of rows.entries())if(r.m)await addTL(r.t,r.m,(steps.length*220+200)+i*160);
+}
+
+async function termScan(key){
+  if(!key){await addTL('err','Usage: scan <key_name>');return;}
+  await addTL('info',`Scanning: "${key}"`);
+  await addProgress('Regex match','var(--ac2)',6,200);
+  const found=Object.entries(THREAT_DB).find(([,v])=>v.regex.test(key));
+  if(!found){
+    await addTL('ok','  Status: NOT in threat database');
+    await addTL('dim','  Action: verify against Windows/engine documentation');return;
+  }
+  const[name,t]=found;
+  await addTL(t.danger?'err':t.placebo?'warn':'ok',`  Match:    ${name}`);
+  await addTL('dim',`  Risk:     ${t.risk.toUpperCase()} · severity ${t.severity}/10`);
+  await addTL('dim',`  Tag:      ${t.tag}`);
+  await addTL('dim',`  Format:   .${t.format.toUpperCase()}`);
+  await addTL('dim',`  Claimed:  ${t.fps_claim}  →  Real: ${t.fps_real}`);
+  await addTL('dim',`  Placebo:  ${t.placebo_prob}%`);
+  await addTL(t.danger?'err':'dim',`  Notes:    ${t.description.slice(0,90)}...`);
+  await addTL('txt',`  Plain:    ${t.plain}`);
+}
+
+async function termDestroy(id){
+  if(!id){await addTL('err','Usage: destroy <snippet_id>');return;}
+  await cmdBurn(id);
+}
+
+async function termSearch(query){
+  await cmdGrep(query);
+}
+
+// ── INPUT HANDLER ─────────────────────────────────────────────
+const termCmd=document.getElementById('term-cmd');
+const acHint=document.getElementById('term-ac-hint');
+
+termCmd.addEventListener('input',function(){showAC(this.value.trim().split(' ')[0]);});
+
+termCmd.addEventListener('keydown',function(e){
+  // tab autocomplete
+  if(e.key==='Tab'){
+    e.preventDefault();
+    const word=this.value.trim().split(' ')[0];
+    const matches=ALL_CMDS.filter(c=>c.startsWith(word.toLowerCase()));
+    if(matches.length===1){this.value=matches[0]+' ';acHint.classList.remove('open');}
+    else if(matches.length>1){
+      acIdx=(acIdx+1)%matches.length;
+      const items=acHint.querySelectorAll('.term-ac-item');
+      items.forEach((el,i)=>el.classList.toggle('selected',i===acIdx));
+    }
+    return;
+  }
+  if(e.key==='Escape'){acHint.classList.remove('open');acIdx=-1;return;}
+  if(e.key==='ArrowUp'){e.preventDefault();histIdx=Math.max(0,histIdx-1);this.value=TERM_HIST[histIdx]||'';return;}
+  if(e.key==='ArrowDown'){e.preventDefault();histIdx=Math.min(TERM_HIST.length,histIdx+1);this.value=TERM_HIST[histIdx]||'';return;}
+  if(e.key!=='Enter')return;
+
+  const val=this.value.trim();if(!val)return;
+  this.value='';acHint.classList.remove('open');acIdx=-1;
+  TERM_HIST.push(val);histIdx=TERM_HIST.length;
+
+  // flash container
+  const row=document.getElementById('term-input-row');
+  row.classList.add('exec-flash');setTimeout(()=>row.classList.remove('exec-flash'),400);
+
+  addTL('cmd','$ '+val);
+  const low=val.toLowerCase().trim();
+  const arg=val.slice(val.indexOf(' ')+1).trim();
+  const arg2=low.includes(' ')?arg:'';
+
+  if(low==='clear'){out().innerHTML='';return;}
+  if(low==='help')      {cmdHelp();return;}
+  if(low==='status')    {cmdStatus();return;}
+  if(low==='uptime')    {cmdUptime();return;}
+  if(low==='whoami')    {cmdWhoami();return;}
+  if(low==='version')   {cmdVersion();return;}
+  if(low==='sessions')  {cmdSessions();return;}
+  if(low==='memory')    {cmdMemory();return;}
+  if(low==='threads')   {cmdThreads();return;}
+  if(low==='net')       {cmdNet();return;}
+  if(low==='infra')     {cmdInfra();return;}
+  if(low==='stats')     {cmdStats();return;}
+  if(low==='benchmark') {cmdBenchmark();return;}
+  if(low==='latency')   {cmdLatency();return;}
+  if(low==='simulate')  {cmdSimulate();return;}
+  if(low==='share')     {cmdShare();return;}
+  if(low==='purge')     {cmdPurge();return;}
+  if(low==='watch')     {cmdWatch();return;}
+  if(low==='monitor')   {cmdMonitor();return;}
+  if(low==='history')   {cmdHistory();return;}
+  if(low==='matrix')    {cmdMatrix();addTL('ok','Matrix overlay active — click or ESC to close');return;}
+  if(low==='theme')     {termCycleTheme();return;}
+  if(low==='tree'&&!arg2){cmdTree('/');return;}
+
+  if(low.startsWith('echo '))     {addTL('txt',arg);return;}
+  if(low.startsWith('analyze '))  {termAnalyze(arg);return;}
+  if(low.startsWith('scan '))     {termScan(arg);return;}
+  if(low.startsWith('destroy '))  {termDestroy(arg);return;}
+  if(low.startsWith('burn '))     {cmdBurn(arg);return;}
+  if(low.startsWith('grep '))     {cmdGrep(arg);return;}
+  if(low.startsWith('search '))   {cmdGrep(arg);return;}
+  if(low.startsWith('inspect '))  {cmdInspect(arg);return;}
+  if(low.startsWith('risk '))     {cmdRisk(arg);return;}
+  if(low.startsWith('parse '))    {cmdParse(arg);return;}
+  if(low.startsWith('ls'))        {cmdLs(arg||'/');return;}
+  if(low.startsWith('cat '))      {cmdCat(arg);return;}
+  if(low.startsWith('tree '))     {cmdTree(arg);return;}
+  if(low.startsWith('encrypt '))  {cmdEncrypt(arg);return;}
+  if(low.startsWith('decode '))   {cmdDecode(arg);return;}
+  if(low.startsWith('pack '))     {cmdPack(arg);return;}
+  if(low.startsWith('unpack '))   {cmdUnpack(arg);return;}
+  if(low.startsWith('validate ')) {cmdValidate(arg);return;}
+
+  addTL('err',`command not found: ${val.split(' ')[0]} — type 'help'`);
+});
+
+// click outside to close AC
+document.addEventListener('click',e=>{if(!e.target.closest('#term-input-row')&&!e.target.closest('#term-ac-hint'))acHint.classList.remove('open');});
+
+bootSequence();
+
+// ── SHARED HELPERS (used by ticker + watch) ─────────────────
+function randId(){return Math.random().toString(36).slice(2,8).toUpperCase();}
+function randScore(){return Math.floor(Math.random()*4+2)+'/10';}
+
+// ── LIVE METRICS DRIFT ────────────────────────────────────────
+(function(){
+  const m1=document.getElementById('m1');
+  const m3=document.getElementById('m3');
+  const m4=document.getElementById('m4');
+  let v1=48391,v3=913822,v4=2691;
+  setInterval(()=>{
+    const r=Math.random();
+    if(r<.35&&m1){v1+=(Math.random()*3+1|0);m1.textContent=v1.toLocaleString();}
+    if(r<.20&&m3){v3+=(Math.random()*2+1|0);m3.textContent=v3.toLocaleString();}
+    if(r<.40&&m4){v4=Math.max(2100,Math.min(3400,v4+(Math.random()<.6?1:-1)));m4.textContent=v4.toLocaleString();}
+  },4200);
+})();
+
+// ── ARCHITECTURE CANVAS ──────────────────────────────────
+const NODES=[
+  {id:0,label:'Parser',sub:'CORE',x:.12,y:.28,color:'#6c5ff5'},
+  {id:1,label:'Threat Matrix',sub:'ANALYSIS',x:.38,y:.14,color:'#e05c5c'},
+  {id:2,label:'TTL Engine',sub:'LIFECYCLE',x:.63,y:.28,color:'#d4a838'},
+  {id:3,label:'Memory Alloc',sub:'STORAGE',x:.38,y:.58,color:'#5090d6'},
+  {id:4,label:'Share Relay',sub:'DELIVERY',x:.86,y:.50,color:'#3ab882'},
+  {id:5,label:'Placebo Detect',sub:'INTELLIGENCE',x:.12,y:.62,color:'#9d8fff'},
+];
+const EDGES=[[0,1],[0,5],[1,2],[1,3],[2,4],[3,4],[5,1],[0,3]];
+const NODE_DESC=[
+  'Lexical analysis core — tokenizes incoming .reg/.cfg/.ini content into a structured AST. Runs regex classifiers per line and routes each token to the Threat Matrix and Placebo Detector.',
+  'Cross-reference engine holding 18,642 threat signatures in 6 format categories. Outputs severity from INFO to CRITICAL. Checks every token against dangerous, deprecated, and ineffective patterns.',
+  'Manages lifecycle of every ephemeral object. Sets TTL timers, triggers 3-pass memory wipes on expiry, and certifies zero-retention compliance for each destroyed object.',
+  'Volatile RAM allocator. All data lives in memory — no SSD writes. On deallocation, memory regions are overwritten with random bytes before OS release.',
+  'Cryptographic relay — generates non-sequential short IDs to prevent enumeration. Handles burn-after-read policy enforcement and routes through TTL Engine.',
+  'Compares parsed tweaks against the confirmed-placebo database. Calculates probability scores, cross-references OS build compatibility, and flags deprecated kernel interfaces.',
+];
+const ac=document.getElementById('arch-canvas');
+let acW,acH,selNode=null,animT=0;
+function resAC(){acW=ac.offsetWidth;acH=ac.offsetHeight;ac.width=acW*devicePixelRatio;ac.height=acH*devicePixelRatio;ac.style.width=acW+'px';ac.style.height=acH+'px';actx.scale(devicePixelRatio,devicePixelRatio);}
+const actx=ac.getContext('2d');
+resAC();window.addEventListener('resize',resAC);
+function gN(n){return{x:n.x*acW,y:n.y*acH};}
+function drawArch(t){
+  animT=t*.001;actx.clearRect(0,0,acW,acH);
+  EDGES.forEach(([a,b])=>{
+    const pa=gN(NODES[a]),pb=gN(NODES[b]);
+    actx.save();actx.strokeStyle='rgba(70,70,110,.18)';actx.lineWidth=1;
+    actx.setLineDash([4,10]);actx.lineDashOffset=-(animT*6)%14;
+    actx.beginPath();actx.moveTo(pa.x,pa.y);actx.lineTo(pb.x,pb.y);actx.stroke();actx.restore();
+    const pct=((animT*.2)+a*.15)%1;
+    const dx=pa.x+(pb.x-pa.x)*pct,dy=pa.y+(pb.y-pa.y)*pct;
+    actx.beginPath();actx.arc(dx,dy,2,0,Math.PI*2);
+    actx.fillStyle='rgba(157,143,255,.4)';actx.fill();
+  });
+  NODES.forEach((n,i)=>{
+    const{x,y}=gN(n);const isSel=selNode===i;
+    const r=parseInt(n.color.slice(1,3),16),g=parseInt(n.color.slice(3,5),16),b=parseInt(n.color.slice(5,7),16);
+    actx.beginPath();actx.arc(x,y,isSel?20:16,0,Math.PI*2);
+    actx.fillStyle=isSel?`rgba(${r},${g},${b},.15)`:`rgba(18,18,22,.9)`;
+    actx.strokeStyle=isSel?n.color:`rgba(${r},${g},${b},.3)`;
+    actx.lineWidth=isSel?1.5:1;actx.fill();actx.stroke();
+    actx.fillStyle=isSel?n.color:'#b8b8d0';
+    actx.font=`${isSel?700:500} 10px 'Syne', sans-serif`;actx.textAlign='center';
+    actx.fillText(n.label,x,y+33);
+    actx.fillStyle='#4a4a62';actx.font="8px 'IBM Plex Mono', monospace";
+    actx.fillText(n.sub,x,y+45);
+  });
+  requestAnimationFrame(drawArch);
+}
+requestAnimationFrame(drawArch);
+ac.addEventListener('click',function(e){
+  const rect=ac.getBoundingClientRect();const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+  NODES.forEach((n,i)=>{const{x,y}=gN(n);if(Math.hypot(mx-x,my-y)<24){
+    selNode=i;
+    document.getElementById('arch-info').innerHTML=`<div class="id-label">${n.label}</div><div class="id-desc">${escH(NODE_DESC[i])}</div>`;
+  }});
+});
+
+// ── TTL / SHARING ─────────────────────────────────────────
+let ttl=3600,ttlMax=3600,ttlRunning=true;
+const ttlIv=setInterval(()=>{
+  if(!ttlRunning)return;
+  ttl=Math.max(0,ttl-1);
+  document.getElementById('ttl-val').textContent=ttl;
+  const pct=ttl/ttlMax*100;
+  document.getElementById('cd-fill').style.width=pct+'%';
+  const col=ttl>ttlMax*.33?'var(--grn)':ttl>ttlMax*.1?'var(--yel)':'var(--red)';
+  document.getElementById('cd-fill').style.background=col;
+  document.getElementById('cd-txt').textContent=ttl>3600?`${Math.floor(ttl/3600)}h ${Math.floor((ttl%3600)/60)}m`:ttl>60?`${Math.floor(ttl/60)}m ${ttl%60}s`:`${ttl}s`;
+  document.getElementById('cd-txt').style.color=col;
+  if(ttl===0){clearInterval(ttlIv);burnSnippet();}
+},1000);
+
+function setTTL(sec,el){
+  ttl=sec;ttlMax=sec;ttlRunning=true;
+  document.querySelectorAll('.ttl-opt').forEach(b=>b.classList.remove('sel'));
+  if(el)el.classList.add('sel');
+  const btn=document.getElementById('burn-btn');
+  btn.disabled=false;btn.style.opacity='';
+  document.getElementById('del-log').innerHTML='<span style="font-family:\'IBM Plex Mono\',monospace;font-size:.65rem;color:var(--mu);">Awaiting destruction trigger...</span>';
+}
+
+function genSnippetId(){
+  return Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz0123456789'[Math.random()*34|0]).join('');
+}
+
+function newSnippet(){
+  document.getElementById('snippet-id').textContent=genSnippetId();
+  ttl=ttlMax;
+  const btn=document.getElementById('burn-btn');btn.disabled=false;btn.style.opacity='';
+  document.getElementById('del-log').innerHTML='<span style="font-family:\'IBM Plex Mono\',monospace;font-size:.65rem;color:var(--mu);">New snippet created. Awaiting destruction...</span>';
+}
+
+function burnSnippet(){
+  ttlRunning=false;
+  const btn=document.getElementById('burn-btn');btn.disabled=true;btn.style.opacity='.3';
+  const log=document.getElementById('del-log');log.innerHTML='';
+  const id=document.getElementById('snippet-id').textContent;
+  const steps=[
+    {c:'tl-info',t:`Destruction triggered for snippet ${id}`},
+    {c:'tl-warn',t:'TTL override: forcing 0s'},
+    {c:'tl-warn',t:'Memory pointer dereferenced'},
+    {c:'tl-warn',t:'Overwriting allocation — pass 1/3'},
+    {c:'tl-warn',t:'Overwriting allocation — pass 2/3'},
+    {c:'tl-warn',t:'Overwriting allocation — pass 3/3'},
+    {c:'tl-ok',  t:`Snippet ${id} destroyed — no recoverable traces`},
+  ];
+  steps.forEach((s,i)=>setTimeout(()=>{
+    const el=document.createElement('div');el.className='dline';
+    el.innerHTML=`<span style="color:var(--mu);font-family:'IBM Plex Mono',monospace;font-size:.62rem;">${ts()}</span><span class="${s.c}" style="font-family:'IBM Plex Mono',monospace;font-size:.65rem;margin-left:.5rem;">${escH(s.t)}</span>`;
+    log.appendChild(el);setTimeout(()=>el.classList.add('show'),20);
+  },i*400));
+  // update countdown display
+  document.getElementById('cd-fill').style.width='0%';
+  document.getElementById('cd-fill').style.background='var(--red)';
+  document.getElementById('cd-txt').textContent='0s';
+  document.getElementById('cd-txt').style.color='var(--red)';
+}
+
+async function termSearch(query){
+  if(!query){await addTL('err','Usage: search <keyword>');return;}
+  await addTL('info',`Searching threat database for: "${query}"`);
+  const q=query.toLowerCase();
+  const hits=Object.entries(THREAT_DB).filter(([k,v])=>
+    k.toLowerCase().includes(q)||
+    v.description.toLowerCase().includes(q)||
+    v.category.toLowerCase().includes(q)||
+    v.tag.toLowerCase().includes(q)
+  );
+  if(!hits.length){await addTL('warn',`  No signatures matching "${query}" found`);return;}
+  await addTL('dim',`  Found ${hits.length} matching signature${hits.length>1?'s':''}:`);
+  for(const[k,v]of hits.slice(0,8)){
+    const prefix=v.danger?'err':v.placebo?'warn':'ok';
+    await addTL(prefix,`  [${v.tag.padEnd(11)}] ${k.padEnd(26)} · ${v.category} · sev:${v.severity}/10`,60);
+    await addTL('dim',`             ${v.description.slice(0,70)}...`,30);
+  }
+  if(hits.length>8)await addTL('dim',`  … and ${hits.length-8} more. Refine your query.`);
+}
+
+// ── MEMORY LIFECYCLE ──────────────────────────────────────
+let memCycleRunning=false;
+function triggerMemCycle(){
+  if(memCycleRunning)return;
+  memCycleRunning=true;
+  const sid=Math.random().toString(36).slice(2,10).toUpperCase();
+  document.getElementById('mem-sid').textContent=sid;
+  const log=document.getElementById('mem-log');log.innerHTML='';
+  const stages=[
+    {id:'ms0',cls:'active',val:'ALLOCATING',vcolor:'var(--blu)',logcls:'ml-alloc',logTxt:`RAM block ${(Math.random()*512+64|0)}KB allocated — ptr 0x${(Math.random()*0xffff|0).toString(16).padStart(4,'0')}`, delay:0},
+    {id:'ms1',cls:'active',val:'ENCRYPTING',vcolor:'var(--ac2)',logcls:'ml-alloc',logTxt:'AES-256-GCM nonce generated — key ephemeral', delay:900},
+    {id:'ms2',cls:'done',val:'TTL ACTIVE',vcolor:'var(--grn)',logcls:'ml-active',logTxt:`TTL set — ${document.getElementById('cd-txt')?.textContent||'3600s'} expiry window`, delay:1800},
+    {id:'ms3',cls:'destroyed',val:'OVERWRITING',vcolor:'var(--red)',logcls:'ml-wipe',logTxt:'3-pass overwrite: random / zero / random — 100%', delay:2700},
+    {id:'ms4',cls:'done',val:'FREED',vcolor:'var(--mu2)',logcls:'ml-free',logTxt:`Block freed — OS allocation pool returned — session ${sid} closed`, delay:3600},
+  ];
+  // reset all stages
+  for(let i=0;i<5;i++){
+    const s=document.getElementById(`ms${i}`);
+    s.className='mem-stage';
+    document.getElementById(`ms${i}v`).textContent='—';
+    document.getElementById(`ms${i}v`).style.color='var(--mu)';
+  }
+  stages.forEach(({id,cls,val,vcolor,logcls,logTxt,delay})=>{
+    setTimeout(()=>{
+      const stage=document.getElementById(id);
+      stage.className='mem-stage '+cls;
+      const valEl=document.getElementById(id+'v');
+      valEl.textContent=val;valEl.style.color=vcolor;
+      const pill=document.createElement('span');
+      pill.className=`mem-log-entry ${logcls}`;
+      pill.textContent=logTxt;
+      log.appendChild(pill);
+      if(id==='ms4')setTimeout(()=>{memCycleRunning=false;},500);
+    },delay);
+  });
+}
+
+// ── BACKGROUND ANIMATION — unified rAF loop ───────────────────
+(function initBgAnim(){
+  const pc=document.getElementById('vx-particles');
+  let pCtx=null,pW=0,pH=0;
+  const pts=[];
+
+  if(pc){
+    pCtx=pc.getContext('2d');
+    function mkP(){return{x:Math.random()*pW,y:Math.random()*pH,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,r:Math.random()*1.1+.3,a:Math.random()*.35+.05,hue:Math.random()<.7?263:220};}
+    function resizeP(){pW=pc.width=innerWidth;pH=pc.height=innerHeight;}
+    resizeP();
+    window.addEventListener('resize',resizeP,{passive:true});
+    for(let i=0;i<55;i++)pts.push(mkP());
+  }
+
+  const glow=document.getElementById('cursor-glow');
+  let mx=0,my=0,cx=0,cy=0,gVis=false;
+
+  if(glow){
+    document.addEventListener('mousemove',e=>{
+      mx=e.clientX;my=e.clientY;
+      if(!gVis){glow.style.opacity='1';gVis=true;}
+    },{passive:true});
+    document.addEventListener('mouseleave',()=>{
+      glow.style.opacity='0';gVis=false;
+    },{passive:true});
+  }
+
+  function tick(){
+    if(pCtx&&pW>0){
+      pCtx.clearRect(0,0,pW,pH);
+      for(const p of pts){
+        p.x+=p.vx; p.y+=p.vy;
+        if(p.x<0)p.x=pW; else if(p.x>pW)p.x=0;
+        if(p.y<0)p.y=pH; else if(p.y>pH)p.y=0;
+        pCtx.beginPath();pCtx.arc(p.x,p.y,p.r,0,6.283);
+        pCtx.fillStyle=`hsla(${p.hue},70%,75%,${p.a})`;pCtx.fill();
+      }
+    }
+    if(glow&&gVis){
+      cx+=(mx-cx)*.08;cy+=(my-cy)*.08;
+      glow.style.left=cx+'px';glow.style.top=cy+'px';
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
